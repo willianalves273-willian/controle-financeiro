@@ -1,0 +1,818 @@
+<!doctype html><html lang="pt-BR"><head>
+<script>
+(function(){
+  try{
+    const keys=[
+      'controle_financeiro_jose_willian_v12',
+      'controle_financeiro_jose_willian_v11'
+    ];
+    keys.forEach(function(k){
+      const raw=localStorage.getItem(k);
+      if(!raw)return;
+      const s=JSON.parse(raw);
+      if(Array.isArray(s.debts)){
+        s.debts.forEach(function(d){
+          if((d.inst||'').toUpperCase().includes('MEU TUDO') && Number(d.extra)===1000){
+            delete d.extra;
+          }
+        });
+      }
+      if(Array.isArray(s.amortizations)){
+        s.amortizations=s.amortizations.filter(function(a){
+          return !(Number(a.value)===1000 && ((a.inst||'').toUpperCase().includes('MEU TUDO') || (a.institution||'').toUpperCase().includes('MEU TUDO')));
+        });
+      }
+      localStorage.setItem(k,JSON.stringify(s));
+    });
+  }catch(e){}
+})();
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle Financeiro — José e Willian — V23</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#182b3d}.wrap{max-width:1400px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;gap:15px;align-items:center}.top h1{margin:0}.muted{color:#647589}.nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.nav button,.btn{border:1px solid #ccd7e2;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer}.nav .on,.btn.primary{background:#1769aa;color:#fff}.btn.green{background:#16835f;color:#fff}.btn.red{background:#b3261e;color:#fff}.tab{display:none}.tab.on{display:block}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric,.box{background:#fff;border:1px solid #d8e1ea;border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 4px 14px #1d3b5510}.metric small{color:#647589}.metric strong{display:block;font-size:24px;margin:4px 0}.tablewrap{overflow:auto}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:9px;border-bottom:1px solid #e3e9ef;text-align:left;vertical-align:top}.tbl th{background:#f6f8fb}.form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.form label{font-size:12px;font-weight:bold}.form input,.form select,.form textarea{width:100%;margin-top:5px;padding:9px;border:1px solid #cbd6e0;border-radius:8px}.full{grid-column:1/-1}.note{padding:11px;background:#eef6fc;border-left:4px solid #1769aa;border-radius:8px;margin:10px 0;font-size:13px}.tag{padding:4px 7px;border-radius:99px;background:#edf2f6;font-size:11px;font-weight:bold}.tag.red{background:#fde8e6;color:#a3211b}.tag.yellow{background:#fff2d6;color:#8c5a00}.tag.green{background:#e4f5ec;color:#126a43}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hide{display:none!important}.alert{padding:10px;background:#fff3dc;border:1px solid #ebd09a;border-radius:8px;margin:7px 0}.modal{position:fixed;inset:0;background:#10253888;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.show{display:flex}.modalbox{background:#fff;border-radius:14px;padding:20px;max-width:700px;width:100%;max-height:90vh;overflow:auto}.print-title{display:none}.loan-actions{white-space:nowrap}.loan-main{font-weight:800}.loan-sub{font-size:11px;color:#647589}.calc-box{background:#f7fbff;border:1px solid #cfe0ee;border-radius:10px;padding:10px;margin-top:10px}.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.calc-grid div{background:#fff;border:1px solid #dde7ef;border-radius:8px;padding:8px}.calc-grid small{display:block;color:#647589}.calc-grid b{font-size:15px}@media(max-width:700px){.calc-grid{grid-template-columns:1fr}}@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.form{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.grid,.form{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}}@page{size:A4;margin:12mm 10mm}
+@media print{
+ body{background:#fff!important;color:#111!important;font-family:Arial,sans-serif}
+ .wrap{max-width:none;padding:0}
+ .no-print,.nav{display:none!important}
+ .tab{display:none!important}
+ #report{display:block!important}
+ .print-title{display:block!important;text-align:center;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:12px}
+ .print-title h1{font-size:18px;margin:0 0 4px}
+ .print-title p{margin:0;font-size:10px}
+ .box{box-shadow:none!important;border:1px solid #bbb!important;border-radius:0!important;padding:9px!important;margin-bottom:10px!important;break-inside:avoid}
+ .box h2{font-size:13px;margin:0 0 7px;border-bottom:1px solid #bbb;padding-bottom:4px}
+ .metric{box-shadow:none!important;border:1px solid #bbb!important;border-radius:0!important}
+ .tbl{font-size:8.5px!important}
+ .tbl th,.tbl td{padding:4px!important;border-color:#ccc!important}
+ .print-summary{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+ .print-summary .metric{padding:7px!important;margin:0!important}
+ .print-summary .metric strong{font-size:13px!important}
+ .print-note{font-size:8px;margin-top:5px}
+ body[data-print-category="faturas"] #reportBody > .report-section:not([data-category="faturas"]),
+ body[data-print-category="emprestimos"] #reportBody > .report-section:not([data-category="emprestimos"]),
+ body[data-print-category="consorcios"] #reportBody > .report-section:not([data-category="consorcios"]),
+ body[data-print-category="cartoes"] #reportBody > .report-section:not([data-category="cartoes"]),
+ body[data-print-category="receitas"] #reportBody > .report-section:not([data-category="receitas"]),
+ body[data-print-category="amortizacoes"] #reportBody > .report-section:not([data-category="amortizacoes"]){display:none!important}
+ body[data-print-category]:not([data-print-category="geral"]) #reportBody > .report-summary{display:none!important}
+ .page-break{break-before:page}
+}
+</style>
+<style>
+#debtRows td.loan-actions{white-space:nowrap;min-width:150px}
+#debtRows .btn{display:inline-block;margin:2px}
+#debts .tablewrap{overflow-x:auto}
+</style>
+<style>
+#futureInvoices .form{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1000px){#futureInvoices .form{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){#futureInvoices .form{grid-template-columns:1fr}}
+</style>
+
+<style>
+body:not(.cf-ready) .wrap{display:none!important}
+#cf-auth{position:fixed;inset:0;z-index:99999;background:#f3f6fa;display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif;color:#182b3d}
+#cf-auth .panel{width:min(460px,100%);background:#fff;border:1px solid #d8e1ea;border-radius:16px;padding:24px;box-shadow:0 8px 30px #1d3b5520}
+#cf-auth h2{margin:0 0 8px}#cf-auth p{color:#647589;font-size:14px;line-height:1.45}
+#cf-auth label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
+#cf-auth input[type=email],#cf-auth input[type=password]{width:100%;padding:11px;border:1px solid #cbd6e0;border-radius:8px;font-size:15px}
+#cf-auth button{border:0;border-radius:8px;padding:11px 14px;background:#1769aa;color:#fff;font-weight:bold;cursor:pointer;margin:10px 8px 0 0}
+#cf-auth button.secondary{background:#eaf1f7;color:#18344c}#cf-auth button:disabled{opacity:.55;cursor:wait}
+#cf-auth .msg{margin-top:12px;padding:10px;border-radius:8px;background:#eef6fc;font-size:13px;white-space:pre-wrap}
+#cf-auth .hide{display:none!important}
+</style>
+</head><body><div class="wrap">
+<div class="top"><div><h1>Controle Financeiro — José e Willian</h1><div class="muted">VERSÃO V23 • receitas por prioridade, saldo por fonte, auditoria e backup</div></div><div class="actions no-print"><button class="btn primary" onclick="printCategory('geral')">🖨️ IMPRIMIR GERAL</button><button class="btn" onclick="printCategory('faturas')">🧾 IMPRIMIR FATURAS</button><button class="btn" onclick="printCategory('emprestimos')">💳 IMPRIMIR EMPRÉSTIMOS</button><button class="btn" onclick="printCategory('consorcios')">📑 IMPRIMIR CONSÓRCIOS</button><button class="btn" onclick="printCategory('cartoes')">💳 IMPRIMIR CARTÕES</button><button class="btn" onclick="printCategory('receitas')">📈 IMPRIMIR RECEITAS</button><button class="btn" onclick="printCategory('amortizacoes')">📋 IMPRIMIR AMORTIZAÇÕES</button><button class="btn" onclick="backup()">💾 BACKUP</button><button class="btn" onclick="document.getElementById('restore').click()">↩ RESTAURAR</button><input id="restore" type="file" accept=".json" class="hide" onchange="restore(this)"></div></div>
+<div class="nav no-print"><button class="on" onclick="tab('dash',this)">Dashboard</button><button onclick="ffShow(this)">Faturas Futuras</button><button onclick="tab('faturas',this)">Faturas / Compras</button><button onclick="tab('cards',this)">Cartões</button><button onclick="tab('receitas',this)">Receitas</button><button onclick="tab('debts',this)">Empréstimos / Amortização</button><button onclick="tab('report',this)">Relatório</button></div>
+<section id="dash" class="tab on"><div id="metrics" class="grid"></div><div id="invoiceSummary" class="grid"></div><div id="invoiceDueAlerts"></div><div id="alerts"></div><div class="box"><h2>Limite real por cartão</h2><div class="note"><b>Regra V7:</b> fatura atual, faturas futuras e parcelas futuras de compras de cartão comprometem o limite. Portanto, R$ 0,00 na fatura atual não significa limite livre.</div><div class="tablewrap"><table class="tbl"><thead><tr><th>Cartão</th><th>Limite</th><th>Fatura atual</th><th>Futuras</th><th>Comprometido</th><th>Livre real</th><th>Uso</th><th>Vencimento</th></tr></thead><tbody id="dashCards"></tbody></table></div></div><div class="box"><h2>Faturas por mês</h2><div class="tablewrap"><table class="tbl"><thead><tr><th>Data lançamento</th><th>Cartão</th><th>Mês</th><th>Valor</th><th>Vencimento</th></tr></thead><tbody id="invoiceTable"></tbody></table></div></div></section>
+<section id="faturas" class="tab"><div class="box"><h2>Registrar compra / fatura</h2><div class="note">Lance cada compra com descrição, valor e mês da primeira fatura. Em compras parceladas, o sistema distribui o valor pelos meses. No histórico, cada mês terá sua própria opção de dar baixa após o pagamento; parcelas pagas deixam de comprometer o limite.</div><div class="form"><label>Data do lançamento<input id="pDate" type="date"></label><label>Cartão<select id="pCard"></select></label><label>Mês da fatura<input id="pMonth" type="month"></label><label>Valor<input id="pValue" type="number" min="0" step="0.01"></label><label>Descrição<input id="pDesc" value="FATURA"></label><label>Categoria<select id="pCat"><option>Fatura</option><option>Alimentação</option><option>Casa</option><option>Contas</option><option>Transporte</option><option>Saúde</option><option>Outros</option></select></label><label>Parcelas<input id="pInst" type="number" min="1" value="1"></label><label class="full">Observação<textarea id="pObs"></textarea></label></div><div class="actions no-print"><button class="btn green" onclick="addPurchase()">✓ CONFIRMAR LANÇAMENTO</button></div></div><div class="box"><h2>Histórico</h2><div class="note">Alterar/excluir usa senha <b>8526</b>. Se uma fatura for alterada para R$ 0,00, ela é removida do comprometimento.</div><div class="tablewrap"><table class="tbl"><thead><tr><th>Data</th><th>Cartão</th><th>Mês</th><th>Descrição</th><th>Valor da parcela</th><th>Vencimento</th><th>Status</th><th>Ações</th></tr></thead><tbody id="history"></tbody></table></div></div></section>
+<section id="cards" class="tab">
+<div class="box"><h2>Cartões e vencimentos</h2><div class="note">Você pode alterar cartões existentes ou cadastrar novos. As alterações de cartões existentes continuam protegidas pela senha 8526.</div><div class="tablewrap"><table class="tbl"><thead><tr><th>Cartão</th><th>Limite</th><th>Dia</th><th>Próximo vencimento</th><th>Comprometido</th><th>Livre real</th><th>Ação</th></tr></thead><tbody id="cardSettings"></tbody></table></div></div>
+<div class="box"><h2>Cadastrar novo cartão</h2><div class="form">
+<label>Nome do cartão<input id="newCardName" maxlength="60" placeholder="Ex.: SANTANDER"></label>
+<label>Limite total (R$)<input id="newCardLimit" type="number" min="0" step="0.01" placeholder="0,00"></label>
+<label>Dia de vencimento<input id="newCardDue" type="number" min="1" max="31" placeholder="1 a 31"></label>
+<label>Próximo vencimento<input id="newCardDueDate" type="date"></label>
+</div><div class="actions no-print"><button class="btn green" onclick="addCard()">＋ CADASTRAR CARTÃO</button></div><div class="note">O novo cartão será incluído nas listas de lançamentos e faturas futuras. O cadastro não cria compras nem faturas automaticamente.</div></div>
+</section>
+<section id="receitas" class="tab"><div class="box"><h2>INSS automático</h2><div class="note">O valor do INSS é uma previsão mensal até você confirmar o crédito no banco. Somente receitas confirmadas entram no saldo disponível para alocação automática.</div><div class="tablewrap"><table class="tbl"><thead><tr><th>Beneficiário</th><th>Valor mensal</th><th>Final</th><th>Automático</th><th>Conciliação</th><th>Ação</th></tr></thead><tbody id="benefits"></tbody></table></div></div><div class="box"><h2>Prioridade automática das receitas</h2><div class="note">As despesas efetivamente pagas serão descontadas primeiro da fonte confirmada que estiver no topo da prioridade. Depois o sistema utiliza a próxima fonte; receitas extras recebidas entram depois do INSS. A ordem pode ser alterada a qualquer momento.</div><div id="incomePriorityControls" class="form"></div><div class="actions no-print"><button class="btn primary" onclick="saveIncomePriority()">Salvar ordem de prioridade</button></div><div id="incomeBalances"></div><div class="note">A alocação automática é aplicada às baixas de parcelas de compras/faturas, pagamentos de empréstimos e amortizações registrados neste sistema. Lançamentos antigos não são atribuídos retroativamente, para não presumir a origem do dinheiro.</div></div><div class="box"><h2>Registrar receita extra</h2><div class="note">Registre a receita e marque o status correto. Receitas antigas importadas ficam como “A confirmar” para não presumir que o dinheiro ainda está disponível ou que foi recebido.</div><div class="form"><label>Data prevista/registro<input id="rDate" type="date"></label><label>Beneficiário<select id="rPerson"><option>Willian</option><option>José</option></select></label><label>Descrição<input id="rDesc"></label><label>Valor (R$)<input id="rValue" type="number" min="0" step="0.01"></label><label>Status<select id="rStatus"><option value="Prevista">Prevista</option><option value="Recebida">Recebida</option><option value="Pendente">Pendente</option><option value="Cancelada">Cancelada</option><option value="A confirmar">A confirmar</option></select></label><label>Conta de destino<input id="rAccount" placeholder="Ex.: Itaú, Caixa, dinheiro"></label><label>Data em que recebeu<input id="rReceivedDate" type="date"></label></div><div class="actions no-print"><button class="btn green" onclick="addRevenue()">✓ REGISTRAR RECEITA</button></div></div><div class="box"><h2>Receitas extras e conciliação</h2><div class="tablewrap"><table class="tbl"><thead><tr><th>Data</th><th>Beneficiário</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Conta</th><th>Recebida em</th><th>Ações</th></tr></thead><tbody id="revenues"></tbody></table></div></div></section>
+<section id="debts" class="tab">
+<div class="box">
+  <h2>Empréstimos e consórcios</h2><div class="note"><b>Dados confirmados em 23/10/2026:</b> Caixa Consórcio — saldo devedor informado R$ 18.685,04; crédito atualizado R$ 15.597,50; três parcelas pagas totalizando R$ 563,15; próximo boleto 16/11/2026. Banco Inter — total a pagar exibido R$ 10.687,50 e total pago exibido R$ 562,51; cota não contemplada. Meu Tudo — 9 parcelas descontadas; total nominal restante R$ 5.640,75; quitação projetada R$ 4.931,63 (estimativa, não saldo oficial).</div>
+  <div class="note">
+    <b>Registro de teste removido:</b> a amortização de <b>R$ 1.000,00</b> não faz mais parte dos dados atuais.<br><br>
+    <b>V14 — auditoria:</b> totais brutos são calculados pela multiplicação do número de parcelas pelo valor registrado de cada parcela.<br><br><b>Revisão V11:</b> empréstimo agora separa <b>valor contratado</b>, <b>total bruto das parcelas</b>,
+    <b>saldo principal estimado</b> e <b>total das parcelas restantes</b>. Consórcio continua com
+    <b>carta de crédito</b> e <b>parcelas futuras</b> separados.
+  </div>
+  <div class="tablewrap">
+    <table class="tbl">
+      <thead><tr>
+        <th>Tipo</th><th>Instituição</th><th>Contratado / Carta</th><th>Total bruto</th>
+        <th>Parcela</th><th>Pagas</th><th>Saldo principal estimado / Carta de crédito</th>
+        <th>Parcelas restantes</th><th>Amortizações</th><th>Taxa</th><th>Venc.</th><th>Ação</th>
+      </tr></thead>
+      <tbody id="debtRows"></tbody>
+    </table>
+  </div>
+</div>
+<div class="box"><h2>Auditoria automática dos cálculos</h2><div class="note">Os avisos abaixo comparam os campos salvos com a multiplicação das parcelas e identificam divergências de cadastro. São alertas para conferência, não correções automáticas de contrato.</div><div id="auditPanel"></div></div>
+
+<div class="box">
+  <h2>Cadastro / alteração de empréstimo ou consórcio</h2>
+  <div class="note">
+    Use este campo para corrigir ou atualizar empréstimos <b>ou consórcios</b>. Alterações exigem a senha <b>8526</b>.
+    O sistema não altera parcelas pagas apenas porque uma amortização extraordinária foi registrada.
+  </div>
+  <div class="form">
+    <label>Tipo<select id="dType"><option value="Empréstimo">Empréstimo</option><option value="Consórcio">Consórcio</option></select></label>
+    <label>Instituição<input id="dInst"></label>
+    <label>Valor contratado / carta de crédito<input id="dContracted" type="number" step="0.01"></label>
+    <label>Total bruto das parcelas<input id="dGross" type="number" step="0.01"></label>
+    <label>Valor da parcela<input id="dInstall" type="number" step="0.01"></label>
+    <label>Total de parcelas<input id="dTotal" type="number" min="1"></label>
+    <label>Parcelas pagas<input id="dPaid" type="number" min="0"></label>
+    <label>Taxa mensal (%)<input id="dRate" type="number" step="0.01"></label>
+    <label>Vencimento<input id="dDue" type="date"></label>
+    <label class="full">Observação<textarea id="dObs"></textarea></label>
+  </div>
+  <div class="note" style="margin-top:10px"><b>Consórcio:</b> ao alterar a carta, parcela, total ou parcelas pagas, o sistema recalcula automaticamente o saldo da carta e as parcelas futuras. <b>Empréstimo:</b> a taxa mensal continua sendo usada no cálculo do saldo estimado.</div>
+  <div class="actions no-print">
+    <button class="btn green" id="saveDebtBtn" onclick="saveDebtForm()">✓ SALVAR ALTERAÇÃO</button>
+    <button class="btn primary" onclick="newDebtForm()">＋ CADASTRAR NOVO EMPRÉSTIMO</button>
+    <button class="btn" onclick="clearDebtForm()">Limpar</button>
+  </div>
+</div>
+
+<div class="box">
+  <h2>Amortização extraordinária</h2>
+  <div class="form">
+    <label>Empréstimo<select id="aDebt"></select></label>
+    <label>Valor<input id="aValue" type="number" min="0.01" step="0.01"></label>
+    <label>Data<input id="aDate" type="date"></label>
+    <label>Efeito<select id="aMode"><option value="prazo">Reduzir prazo</option><option value="parcela">Reduzir parcela</option></select></label>
+  </div>
+  <div id="amortPreview" class="calc-box">
+    Informe o valor da amortização para visualizar o efeito estimado.
+  </div>
+  <div class="actions no-print">
+    <button class="btn" onclick="simulateAmort()">🔎 CALCULAR EFEITO</button>
+    <button class="btn green" onclick="addAmort()">✓ REGISTRAR AMORTIZAÇÃO</button>
+  </div>
+  <div class="note">
+    A amortização extraordinária é registrada separadamente. Ela não transforma automaticamente a amortização
+    em “parcela paga”. A simulação usa a taxa mensal cadastrada e serve para comparar redução de prazo ou de parcela.
+  </div>
+</div>
+
+<div class="box">
+  <h2>Histórico de amortizações</h2>
+  <div class="tablewrap">
+    <table class="tbl">
+      <thead><tr><th>Data</th><th>Instituição</th><th>Valor</th><th>Efeito escolhido</th><th>Saldo após amortização*</th><th>Ação</th></tr></thead>
+      <tbody id="amort"></tbody>
+    </table>
+  </div>
+  <div class="loan-sub">* O saldo após amortização é uma referência matemática do principal, quando o empréstimo possui taxa e valor contratado cadastrados.</div>
+</div>
+</section>
+
+<section id="futureInvoices" class="tab">
+  <div class="box">
+    <h2>Faturas Futuras</h2>
+    <div class="note">Selecione o cartão, o mês e o vencimento. <b>Você só precisa digitar o valor.</b></div>
+    <div class="form">
+      <label>Cartão<select id="ffCard"></select></label>
+      <label>Mês da fatura<select id="ffMonth"></select></label>
+      <label>Valor da fatura<input id="ffValue" type="number" min="0.01" step="0.01" placeholder="0,00"></label>
+      <label>Vencimento<select id="ffDue"></select></label>
+    </div>
+    <div class="actions no-print">
+      <button class="btn green" onclick="ffConfirm()">✓ CONFIRMAR FATURA</button>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Faturas futuras cadastradas</h2>
+    <div class="tablewrap">
+      <table class="tbl">
+        <thead><tr><th>Cartão</th><th>Mês</th><th>Valor</th><th>Vencimento</th><th>Ação</th></tr></thead>
+        <tbody id="ffRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section id="report" class="tab">
+  <div class="print-title">
+    <h1>CONTROLE FINANCEIRO — JOSÉ E WILLIAN</h1>
+    <p>Relatório financeiro V15 • Emitido em <span id="printWhen"></span></p><p>Estimativas e saldos oficiais são identificados separadamente.</p>
+  </div>
+  <div id="reportBody"></div>
+</section>
+</div><div id="modal" class="modal"><div class="modalbox"><h2 id="mtitle"></h2><div id="mbody"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancelar</button><button id="msave" class="btn green">Salvar</button></div></div></div>
+
+
+
+<script>
+const KEY='controle_financeiro_jose_willian_v19';const PASS='8526';const INITIAL={"cards":[{"id":"mub71w4gdg4bq","name":"NUBANK","limit":1600,"due":7,"dueDate":"2026-10-07"},{"id":"mub71w4h9vrfz","name":"INTER","limit":9710,"due":7,"dueDate":"2026-10-07"},{"id":"mub71w4hcrso7","name":"MERCADO PAGO","limit":8700,"due":10,"dueDate":"2026-10-10"},{"id":"mub71w4hi1oyj","name":"CEF","limit":3000,"due":8,"dueDate":"2026-10-08"},{"id":"mub71w4hiv3vu","name":"CASAS BAHIA","limit":800,"due":28,"dueDate":"2026-10-28"},{"id":"mub71w4hob7nj","name":"AMAZON","limit":1100,"due":28,"dueDate":"2026-10-28"},{"id":"mub71w4hck9xz","name":"ITAU","limit":1250,"due":15,"dueDate":"2026-10-15"},{"id":"mub71w4hmjokb","name":"BB","limit":0,"due":16,"dueDate":"2026-10-16"},{"id":"mub71w4h2ij85","name":"PIC PAY","limit":1400,"due":5,"dueDate":"2026-11-05"},{"id":"v7_mvl6zln5elah","name":"INFINIT PAY","limit":3300,"due":16,"dueDate":"2026-11-16"}],"purchases":[{"id":"mubjm8y9n3jq1","date":"2026-09-21","type":"credito","cardId":"mub71w4h2ij85","desc":"FATURAS","cat":"Contas","total":100,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":100,"paid":true}]},{"id":"mubjk5cfqjncq","date":"2026-09-21","type":"credito","cardId":"mub71w4hi1oyj","desc":"FATURAS","cat":"Alimentação","total":1324.4,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":1324.4,"paid":true,"paidAt":"2026-10-23"}]},{"id":"mubjgl8ewsqdb","date":"2026-09-21","type":"credito","cardId":"mub71w4gdg4bq","desc":"FATURAS","cat":"Alimentação","total":15.8,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":15.8,"paid":true,"paidAt":"2026-10-23"}]},{"id":"mubjfin68t2w0","date":"2026-09-21","type":"credito","cardId":"mub71w4hcrso7","desc":"FATURAS","cat":"Casa","total":677.94,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":677.94,"paid":true,"paidAt":"2026-10-23"}]},{"id":"v7_mvl7gql8yup8","date":"2026-10-23","type":"credito","cardId":"mub71w4gdg4bq","desc":"FATURA","cat":"Fatura","obs":"","total":719.23,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":719.23,"paid":false}]},{"id":"v7_mvl7oinjhpik","date":"2026-10-23","type":"credito","cardId":"mub71w4hcrso7","desc":"FATURA","cat":"Fatura","obs":"","total":638.03,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":638.03,"paid":false}]},{"id":"v7_mvl7powlmgii","date":"2026-10-23","type":"credito","cardId":"v7_mvl6zln5elah","desc":"FATURA","cat":"Fatura","obs":"","total":745.85,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":745.85,"paid":false}]},{"id":"v7_mvl7qxedaqz0","date":"2026-10-23","type":"credito","cardId":"mub71w4hi1oyj","desc":"FATURA","cat":"Fatura","obs":"","total":582.09,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":582.09,"paid":false}]},{"id":"v7_mvl7xdwunj0q","date":"2026-10-23","type":"credito","cardId":"mub71w4h2ij85","desc":"FATURA","cat":"Fatura","obs":"","total":130,"paid":true,"unexpected":false,"installments":[{"month":"2026-11","amount":130,"paid":true,"paidAt":"2026-11-07"}]},{"id":"v7_mvq1nsmker21","date":"2026-10-27","type":"credito","cardId":"mub71w4h9vrfz","desc":"FATURA","cat":"Fatura","obs":"","total":163.31,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":163.31,"paid":false}]}],"debts":[{"id":"mubap08xw76ir","type":"Consórcio","inst":"CEF","desc":"CONSÓRCIO","principal":15000,"install":192.63,"total":70,"paid":3,"balance":null,"due":"2026-11-16","obs":"Carta contratada R$ 15.000,00; crédito atualizado exibido no aplicativo em 23/10/2026: R$ 15.597,50; saldo devedor informado: R$ 18.685,04. Histórico confirmado: 17/08 R$ 185,26; 15/09 R$ 185,26; 15/10 R$ 192,63. Próximo boleto: 16/11/2026. Parcela sujeita a atualização pelo INPC.","contracted":15000,"grossTotal":12968.2,"loanNote":"Carta de crédito R$ 15.000,00; 70 parcelas de R$ 185,26.","rate":0,"lastPaymentDate":"2026-10-15","payments":[{"date":"2026-08-17","amount":185.26,"installment":1},{"date":"2026-09-15","amount":185.26,"installment":2},{"date":"2026-10-15","amount":192.63,"installment":3}],"creditUpdated":15597.5,"officialBalance":18685.04,"paidAmount":563.15},{"id":"mubbctokwx837","type":"Consórcio","inst":"BANCO INTER","desc":"CONSÓRCIO","principal":9000,"install":140.63,"total":40,"paid":4,"rate":0,"extra":0,"balance":null,"due":"2026-11-14","obs":"Não contemplado. Aplicativo em 23/10/2026: carta de crédito R$ 9.000,00; total pago exibido R$ 562,51; total a pagar exibido R$ 10.687,50. Valores sujeitos à confirmação no extrato completo.","contracted":9000,"grossTotal":11250,"loanNote":"","lastPaymentDate":"2026-10-23","payments":[{"date":"2026-10-23","amount":140.63,"installment":4}],"paidAmount":562.51,"officialBalance":10687.5,"creditUpdated":9000},{"id":"mubbefqwb9697","type":"Empréstimo","inst":"MEU TUDO","desc":"EMPRESTIMO","principal":6991.85,"install":376.05,"total":24,"paid":9,"rate":1.85,"extra":null,"balance":null,"due":"2026-11-07","obs":"Contrato: valor total R$ 7.191,04; líquido R$ 6.991,85; IOF R$ 199,19; taxa 1,85% a.m.; CET 2,1% a.m.; 24 x R$ 376,05 = R$ 9.025,20. Nove parcelas descontadas (R$ 3.384,45). Próximo desconto 07/11/2026. Saldo projetado para quitação em 23/10/2026: R$ 4.931,63 (estimativa matemática, não saldo oficial da credora).","contracted":6991.85,"grossTotal":9025.2,"loanNote":"Valor contratado informado: R$ 6.991,85; 24 x R$ 376,05 = R$ 9.025,20 bruto.","lastPaymentDate":"2026-10-23","payments":[{"date":"2026-10-23","amount":376.05,"installment":9}],"projectedPayoff":4931.63,"projectedPayoffDate":"2026-10-23","paidAmount":3384.45},{"id":"mubbhjfvk71gm","type":"Empréstimo","inst":"99 PAY","desc":"EMPRÉSTIMO","principal":286.49,"install":286.49,"total":1,"paid":1,"rate":0,"extra":0,"balance":null,"due":"2026-10-13","obs":"","contracted":286.49,"grossTotal":286.49,"loanNote":""},{"id":"mubbj2f22n2dg","type":"Empréstimo","inst":"99 PAY","desc":"EMPRESTIMO","principal":73.33,"install":73.33,"total":1,"paid":0,"rate":0,"extra":0,"balance":null,"due":"2026-11-12","obs":"","contracted":73.33,"grossTotal":73.33},{"id":"v7_mvlmna7fyw8d","type":"Empréstimo","paid":0,"extra":0,"payments":[],"inst":"99 PAY","contracted":69.04,"principal":69.04,"install":69.04,"total":1,"due":"2026-11-12","obs":"","loanNote":"","rate":0,"grossTotal":69.04},{"id":"v7_mvlmpuq4r69e","type":"Empréstimo","paid":0,"extra":0,"payments":[],"inst":"99 PAY","contracted":69.45,"principal":69.45,"install":69.45,"total":1,"due":"2026-12-14","obs":"","loanNote":"","rate":0,"grossTotal":69.45},{"id":"v7_mvlms6pj291n","type":"Empréstimo","paid":0,"extra":0,"payments":[],"inst":"99 PAY","contracted":76.02,"principal":76.02,"install":76.02,"total":1,"due":"2027-01-12","obs":"","loanNote":"","rate":0,"grossTotal":76.02}],"mov":[{"id":"mubjpqava7135","date":"2026-09-29","type":"receita","desc":"CRÉDITO INSS JOSÉ","cat":"Receita FIXA","amount":1621}],"settings":{"inss":1621},"_v3Migrated":true,"_v4Migrated":true,"revenues":[{"id":"r1790019793789","date":"2026-09-21","person":"Willian","desc":"INVESTIMENTO ITAÚ","amount":2726.68,"status":"Recebida","account":"ITAÚ","receivedDate":"2026-10-23"},{"id":"r1790019850913","date":"2026-09-21","person":"Willian","desc":"99 PAY SALDO","amount":4999.99,"status":"Recebida","account":"99 PAY","receivedDate":"2026-10-23"},{"id":"r1790019926814","date":"2026-09-21","person":"Willian","desc":"COFRINHO BANCO DO BRASIL","amount":146.9,"status":"Recebida","account":"BANCO DO BRASIL","receivedDate":"2026-10-23"},{"id":"v7_mvjwt5tonkto","date":"2026-10-21","person":"Willian","desc":"PAGAMENTO DE ACORDO 99","amount":2000,"status":"Recebida","account":"ITAÚ","receivedDate":"2026-10-21"},{"id":"v7_mvq4m0lk9tom","date":"2026-10-27","person":"Willian","desc":"MAQUINA DE LAVAR ROUPA","amount":1229.95,"status":"Prevista","account":"ITAU","receivedDate":"2027-01-28"},{"id":"v7_mvt19b7354y6","date":"2026-10-29","person":"Willian","desc":"PAMENTO RECEBIDO MEIRE","amount":634.27,"status":"A confirmar","account":"NUBANK","receivedDate":"2026-11-12"}],"history":[{"id":"mubjm8y9n3jq1","date":"2026-09-21","type":"credito","cardId":"mub71w4h2ij85","desc":"FATURAS","cat":"Contas","total":100,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":100,"paid":true}]},{"id":"mubjk5cfqjncq","date":"2026-09-21","type":"credito","cardId":"mub71w4hi1oyj","desc":"FATURAS","cat":"Alimentação","total":1324.4,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":1324.4,"paid":true,"paidAt":"2026-10-23"}]},{"id":"mubjgl8ewsqdb","date":"2026-09-21","type":"credito","cardId":"mub71w4gdg4bq","desc":"FATURAS","cat":"Alimentação","total":15.8,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":15.8,"paid":true,"paidAt":"2026-10-23"}]},{"id":"mubjfin68t2w0","date":"2026-09-21","type":"credito","cardId":"mub71w4hcrso7","desc":"FATURAS","cat":"Casa","total":677.94,"unexpected":false,"obs":"","paid":true,"installments":[{"month":"2026-09","amount":677.94,"paid":true,"paidAt":"2026-10-23"}]},{"id":"v7_mvl7gql8yup8","date":"2026-10-23","type":"credito","cardId":"mub71w4gdg4bq","desc":"FATURA","cat":"Fatura","obs":"","total":719.23,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":719.23,"paid":false}]},{"id":"v7_mvl7oinjhpik","date":"2026-10-23","type":"credito","cardId":"mub71w4hcrso7","desc":"FATURA","cat":"Fatura","obs":"","total":638.03,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":638.03,"paid":false}]},{"id":"v7_mvl7powlmgii","date":"2026-10-23","type":"credito","cardId":"v7_mvl6zln5elah","desc":"FATURA","cat":"Fatura","obs":"","total":745.85,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":745.85,"paid":false}]},{"id":"v7_mvl7qxedaqz0","date":"2026-10-23","type":"credito","cardId":"mub71w4hi1oyj","desc":"FATURA","cat":"Fatura","obs":"","total":582.09,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":582.09,"paid":false}]},{"id":"v7_mvl7xdwunj0q","date":"2026-10-23","type":"credito","cardId":"mub71w4h2ij85","desc":"FATURA","cat":"Fatura","obs":"","total":130,"paid":true,"unexpected":false,"installments":[{"month":"2026-11","amount":130,"paid":true,"paidAt":"2026-11-07"}]},{"id":"v7_mvq1nsmker21","date":"2026-10-27","type":"credito","cardId":"mub71w4h9vrfz","desc":"FATURA","cat":"Fatura","obs":"","total":163.31,"paid":false,"unexpected":false,"installments":[{"month":"2026-11","amount":163.31,"paid":false}]}],"amortizations":[],"beneficiaries":[{"id":"willian","name":"Willian","amount":1621,"final":null,"automatic":true},{"id":"jose","name":"José","amount":1621,"final":4,"automatic":true}],"v5Migrated":true,"paidInvoices":[{"cardId":"mub71w4hi1oyj","month":"2026-09","amount":1324.4,"systemAmount":1326.9,"adjusted":true,"updatedAt":"2026-10-05T12:12:23.598Z"},{"cardId":"mub71w4hcrso7","month":"2026-09","amount":696.94,"systemAmount":609.06,"adjusted":true,"updatedAt":"2026-10-05T12:13:09.452Z"}]};
+let S=load();function load(){let x=null;try{x=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}/* V19 inicia com o backup fornecido; versões anteriores permanecem intactas em suas próprias chaves. */if(!x)x=structuredClone(INITIAL);/* V19: dados salvos nunca são sobrescritos por valores padrão do HTML. */x.cards??=[];x.purchases??=[];x.history??=[];x.debts??=[];x.revenues??=[];x.revenues.forEach(r=>{if(!r.status)r.status='A confirmar';r.account??='';r.receivedDate??='';});x.amortizations??=[];x.beneficiaries??=[];x.incomePriority??=x.beneficiaries.map(b=>b.id);x.incomeAllocations??=[];x.beneficiaries.forEach(b=>{b.confirmedMonths??=[];});x.purchases=x.purchases.filter(p=>+p.total>0);x.history=x.history.filter(p=>+p.total>0);localStorage.setItem(KEY,JSON.stringify(x));return x}function save(){localStorage.setItem(KEY,JSON.stringify(S));render();window.scheduleCloudSave?.()}function money(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(+v||0)}function br(d){if(!d)return'Não informado';let x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('pt-BR')}function uid(){return'v7_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function card(id){return S.cards.find(c=>c.id===id)}function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function pass(){return prompt('Senha:')===PASS}function tab(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));b&&b.classList.add('on')}
+function isPaidFlag(v){return v===true||v===1||String(v??'').trim().toLowerCase()==='true'||/^(paga|pago|paid|quitada|quitado)$/i.test(String(v??'').trim())}
+function paidInvoiceMonth(cardId,month){return (Array.isArray(S.paidInvoices)?S.paidInvoices:[]).some(x=>String(x.cardId)===String(cardId)&&String(x.month)===String(month))}
+function openFutureInvoices(){let rows=[];try{rows=JSON.parse(localStorage.getItem('controle_financeiro_jose_willian_v12_faturas_futuras_clean')||'[]')}catch(e){}return Array.isArray(rows)?rows.filter(x=>Number(x.value)>0&&!isPaidFlag(x.paid)&&!isPaidFlag(x.status)&&!x.paidAt):[]}
+function invoiceLedger(cardId){
+ const groups=new Map(),keyOf=(cid,month)=>String(cid||'')+'|'+String(month||'');
+ for(const p of (Array.isArray(S.purchases)?S.purchases:[])){
+  if(!p||p.type!=='credito'||!(Number(p.total)>0)||!p.cardId)continue;
+  const parts=Array.isArray(p.installments)&&p.installments.length?p.installments:[{month:(p.date||today()).slice(0,7),amount:p.total,paid:p.paid}];
+  for(const it of parts){const month=String(it.month||(p.date||today()).slice(0,7)),key=keyOf(p.cardId,month);
+   if(!groups.has(key))groups.set(key,{cardId:p.cardId,month,amount:0,source:'Compra/fatura'});
+   if(!isPaidFlag(p.paid)&&!isPaidFlag(p.status)&&!isPaidFlag(it.paid)&&!isPaidFlag(it.status)&&!paidInvoiceMonth(p.cardId,month))groups.get(key).amount+=Math.max(0,Number(it.amount??p.total)||0);
+  }
+ }
+ const futureByMonth=new Map();
+ for(const x of openFutureInvoices()){
+  const cid=x.cardId||S.cards.find(c=>String(c.name||'').trim().toLowerCase()===String(x.card||'').trim().toLowerCase())?.id;
+  const month=String(x.month||String(x.due||'').slice(0,7));if(!cid||!month)continue;
+  const key=keyOf(cid,month);if(groups.has(key)||paidInvoiceMonth(cid,month))continue;
+  const amount=Number(x.value)||0;if(amount>0)futureByMonth.set(key,{cardId:cid,month,amount,source:'Fatura futura',due:x.due||null});
+ }
+ for(const [k,x] of futureByMonth)groups.set(k,x);
+ return [...groups.values()].filter(g=>g.amount>0&&(!cardId||String(g.cardId)===String(cardId))).map(g=>{const c=card(g.cardId);return {...g,card:c?.name||'Cartão não identificado',due:g.due||dueForMonth(c,g.month)}});
+}
+// Ledger exclusivo dos avisos: faturas registradas como FATURA em Compras
+// prevalecem sobre a cópia da mesma obrigação em Faturas Futuras. Compras
+// comuns não podem ocultar uma fatura futura do mesmo cartão/mês.
+function invoiceAlertLedger(){
+ const groups=new Map(),keyOf=(cid,month)=>String(cid||'')+'|'+String(month||'');
+ for(const p of (Array.isArray(S.purchases)?S.purchases:[])){
+  if(!p||p.type!=='credito'||!(Number(p.total)>0)||!p.cardId||!String(p.desc||'').toUpperCase().includes('FATURA'))continue;
+  const parts=Array.isArray(p.installments)&&p.installments.length?p.installments:[{month:(p.date||today()).slice(0,7),amount:p.total,paid:p.paid}];
+  for(const it of parts){
+   const month=String(it.month||(p.date||today()).slice(0,7)),key=keyOf(p.cardId,month);
+   if(!groups.has(key))groups.set(key,{cardId:p.cardId,month,amount:0,source:'Compra/fatura'});
+   if(!isPaidFlag(p.paid)&&!isPaidFlag(p.status)&&!isPaidFlag(it.paid)&&!isPaidFlag(it.status)&&!paidInvoiceMonth(p.cardId,month))groups.get(key).amount+=Math.max(0,Number(it.amount??p.total)||0);
+  }
+ }
+ for(const x of openFutureInvoices()){
+  const cid=x.cardId||S.cards.find(c=>String(c.name||'').trim().toLowerCase()===String(x.card||'').trim().toLowerCase())?.id;
+  const month=String(x.month||String(x.due||'').slice(0,7));if(!cid||!month)continue;
+  const key=keyOf(cid,month);
+  // Se já existe registro de FATURA em Compras, ele representa a mesma conta:
+  // em aberto usa o valor de Compras; pago não gera novo aviso.
+  if(groups.has(key)||paidInvoiceMonth(cid,month))continue;
+  const amount=Number(x.value)||0;if(amount>0)groups.set(key,{cardId:cid,month,amount,source:'Fatura futura',due:x.due||null});
+ }
+ return [...groups.values()].filter(g=>g.amount>0).map(g=>{const c=card(g.cardId);return {...g,card:c?.name||'Cartão não identificado',due:g.due||dueForMonth(c,g.month)}});
+}
+function committed(c){return invoiceLedger(c.id).reduce((s,x)=>s+x.amount,0)}
+function current(c){const m=today().slice(0,7);return invoiceLedger(c.id).filter(x=>x.month===m).reduce((s,x)=>s+x.amount,0)}
+function future(c){return Math.max(0,committed(c)-current(c))}function totalLimit(){return S.cards.reduce((s,c)=>s+(+c.limit||0),0)}function totalCommit(){return S.cards.reduce((s,c)=>s+committed(c),0)}function remainingCount(d){return Math.max(0,(+d.total||0)-(+d.paid||0))}
+function futureDebts(){return S.debts.reduce((s,d)=>s+remainingCount(d)*(+d.install||0),0)}
+function balance(d){
+  if(d.type==='Consórcio') return Math.max(0,(+d.principal||0)-(+d.paid||0)*(+d.install||0));
+  const P=+d.contracted||+d.principal||0, r=(+d.rate||0)/100, p=+d.install||0, paid=+d.paid||0;
+  if(!P || !r || !p) return Math.max(0,P-paid*p);
+  let b=P;
+  for(let i=0;i<paid;i++){ b=Math.max(0,b-(p-b*r)); }
+  const extraHistory=S.amortizations.filter(a=>a.debtId===d.id).reduce((s,a)=>s+(+a.amount||0),0);
+  const legacyExtra=(+d.extra||0);
+  return Math.max(0,b-extraHistory-legacyExtra);
+}
+function grossTotal(d){return Math.round((+d.total||0)*(+d.install||0)*100)/100}
+function loanInterestFuture(d){if(d.type!=='Empréstimo')return 0;return Math.max(0,remainingCount(d)*(+d.install||0)-balance(d))}
+function auditIssues(){const out=[];for(const d of S.debts){const calc=grossTotal(d),stored=Number(d.grossTotal);if(Number.isFinite(stored)&&stored>0&&Math.abs(stored-calc)>0.01)out.push(`${d.inst}: total bruto salvo ${money(stored)} diverge de ${d.total} × ${money(d.install)} = ${money(calc)}.`);const obs=String(d.obs||d.loanNote||'');const matches=[...obs.matchAll(/(?:parcelas? de|parcelas? no valor de|x)\s*R?\$?\s*([0-9.,]+)/gi)];for(const m of matches){const v=Number(m[1].replace(/\./g,'').replace(',','.'));if(v>0&&Math.abs(v-(+d.install||0))>0.01){out.push(`${d.inst}: a observação menciona parcela de ${money(v)}, mas o campo de parcela está em ${money(d.install)}.`);break;}}const pays=Array.isArray(d.payments)?d.payments:[];if(pays.length&&pays.length<Math.min(+d.paid||0,5))out.push(`${d.inst}: há ${d.paid||0} parcelas marcadas como pagas, mas somente ${pays.length} registros de pagamento encontrados. Confira o histórico; os registros não foram apagados.`);}for(const c of S.cards){if(c.dueDate&&Number(c.due)&&new Date(c.dueDate+'T12:00:00').getDate()!==Math.min(Number(c.due),new Date(new Date(c.dueDate+'T12:00:00').getFullYear(),new Date(c.dueDate+'T12:00:00').getMonth()+1,0).getDate()))out.push(`${c.name}: o dia cadastrado (${c.due}) não coincide com a data de vencimento ${br(c.dueDate)}.`);}return [...new Set(out)]}
+function renderInvoiceDashboard(){
+ // Compara somente datas de calendário locais (sem conversão UTC/fuso horário).
+ const items=invoiceAlertLedger(),todayISO=today();
+ const dayNumber=(iso)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));return m?Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000):NaN};
+ const todayNumber=dayNumber(todayISO),addDays=(n)=>{const d=new Date(todayNumber*86400000+n*86400000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+ const soonLimit=addDays(7),valid=items.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.due||''));
+ const overdue=valid.filter(x=>dayNumber(x.due)<todayNumber).sort((a,b)=>a.due.localeCompare(b.due));
+ const soon=valid.filter(x=>dayNumber(x.due)>=todayNumber&&dayNumber(x.due)<=dayNumber(soonLimit)).sort((a,b)=>a.due.localeCompare(b.due));
+ const summary=document.getElementById('invoiceSummary');
+ if(summary)summary.innerHTML=[['Total de faturas em aberto',money(items.reduce((s,x)=>s+x.amount,0)),'sem pagamentos e sem duplicidade'],['Vencem nos próximos 7 dias',money(soon.reduce((s,x)=>s+x.amount,0)),soon.length+' fatura(s)'],['Faturas vencidas',money(overdue.reduce((s,x)=>s+x.amount,0)),overdue.length+' fatura(s) em atraso']].map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+ const box=document.getElementById('invoiceDueAlerts');if(!box)return;const lines=[];
+ overdue.forEach(x=>lines.push(`<div class="alert" style="border-color:#d9534f;background:#fff0ef"><b>VENCIDA — ${esc(x.card)}</b>: ${money(x.amount)}. Vencimento: ${br(x.due)}.</div>`));
+ soon.forEach(x=>{const days=dayNumber(x.due)-todayNumber,label=days===0?'vence hoje':days===1?'vence amanhã':`vence em ${days} dias`;lines.push(`<div class="alert"><b>${esc(x.card)}</b>: ${money(x.amount)} — ${label} (${br(x.due)}).</div>`)});
+ box.innerHTML=lines.join('')||'<div class="note">Nenhuma fatura em atraso ou com vencimento nos próximos 7 dias.</div>';
+}
+function currentIncomePeriod(){return today().slice(0,7)}
+function incomeSources(period){
+ const bens=(S.beneficiaries||[]).map(b=>({id:'inss:'+b.id,name:'INSS — '+b.name,kind:'INSS',amount:+b.amount||0,confirmed:(b.confirmedMonths||[]).includes(period),period}));
+ const extras=(S.revenues||[]).filter(r=>r.status==='Recebida'&&(r.receivedDate||r.date||'').slice(0,7)===period).map(r=>({id:'extra:'+r.id,name:(r.desc||'Receita extra')+' — '+(r.person||''),kind:'Extra',amount:+r.amount||0,confirmed:true,period}));
+ const priority=(S.incomePriority||[]);bens.sort((a,b)=>{const ia=priority.indexOf(a.id.slice(5)),ib=priority.indexOf(b.id.slice(5));return (ia<0?999:ia)-(ib<0?999:ib)});
+ return bens.concat(extras);
+}
+function allocatedFor(sourceId,period){return (S.incomeAllocations||[]).filter(a=>a.sourceId===sourceId&&a.period===period).reduce((n,a)=>n+(+a.amount||0),0)}
+function allocateAmount(key,date,amount,description){
+ S.incomeAllocations??=[];
+ const period=(date||today()).slice(0,7);let left=Math.max(0,Math.round((+amount||0)*100)/100);const rows=[];
+ for(const src of incomeSources(period)){
+  if(!src.confirmed||src.amount<=0||left<=0)continue;
+  const available=Math.max(0,Math.round((src.amount-allocatedFor(src.id,period))*100)/100);
+  const used=Math.min(left,available);if(used>0){rows.push({id:uid(),transactionKey:key,period,sourceId:src.id,sourceName:src.name,amount:+used.toFixed(2),date,description});left=+(left-used).toFixed(2)}
+ }
+ if(left>0)rows.push({id:uid(),transactionKey:key,period,sourceId:'__UNALLOCATED__',sourceName:'Sem saldo confirmado / excedente',amount:+left.toFixed(2),date,description});
+ S.incomeAllocations.push(...rows);return rows;
+}
+function allocateExpense(key,date,amount,description){removeExpenseAllocation(key);allocateAmount(key,date,amount,description)}
+function removeExpenseAllocation(key){S.incomeAllocations=(S.incomeAllocations||[]).filter(a=>a.transactionKey!==key)}
+function redistributeUnallocated(period){
+ const groups={};(S.incomeAllocations||[]).filter(a=>a.period===period&&a.sourceId==='__UNALLOCATED__').forEach(a=>{const k=a.transactionKey;(groups[k]??={date:a.date,description:a.description,amount:0}).amount+=+a.amount||0});
+ Object.keys(groups).forEach(k=>{const g=groups[k];removeExpenseAllocation(k);allocateAmount(k,g.date,g.amount,g.description)});
+}
+function saveIncomePriority(){const selects=[...document.querySelectorAll('[data-income-priority]')];const ids=selects.map(x=>x.value).filter(Boolean);if(new Set(ids).size!==ids.length)return alert('Cada beneficiário deve ocupar uma posição diferente.');S.incomePriority=ids;save();alert('Prioridade salva. As próximas baixas usarão essa ordem.');}
+function confirmInssFor(id){const b=S.beneficiaries.find(x=>x.id===id);if(!b)return;const period=currentIncomePeriod();if(!confirm('Confirma que o INSS de '+b.name+' no valor de '+money(b.amount)+' referente a '+period+' já foi efetivamente creditado e está disponível no banco?'))return;b.confirmedMonths??=[];if(!b.confirmedMonths.includes(period))b.confirmedMonths.push(period);redistributeUnallocated(period);save();alert('Crédito do INSS de '+b.name+' confirmado. O saldo foi recalculado.');}
+function renderIncomeControl(){
+ const period=currentIncomePeriod(),sources=incomeSources(period),ctrl=document.getElementById('incomePriorityControls'),balances=document.getElementById('incomeBalances');if(!ctrl||!balances)return;
+ const bens=S.beneficiaries||[],order=(S.incomePriority||bens.map(b=>b.id));
+ ctrl.innerHTML=bens.map((b,i)=>`<label>Prioridade ${i+1}<select data-income-priority><option value="${esc(b.id)}" ${order[i]===b.id?'selected':''}>INSS — ${esc(b.name)}</option>${bens.filter(x=>x.id!==b.id).map(x=>`<option value="${esc(x.id)}" ${order[i]===x.id?'selected':''}>INSS — ${esc(x.name)}</option>`).join('')}</select></label>`).join('')||'<div class="note">Cadastre beneficiários para definir a prioridade do INSS.</div>';
+ const rows=sources.map(src=>{const used=allocatedFor(src.id,period),remaining=Math.max(0,src.amount-used);return `<tr><td>${esc(src.name)}</td><td>${money(src.amount)}</td><td>${money(used)}</td><td><b>${money(remaining)}</b></td><td><span class="tag ${src.confirmed?'green':'yellow'}">${src.confirmed?'CONFIRMADA':'PREVISTA — não disponível'}</span></td></tr>`}).join('');
+ const unallocated=(S.incomeAllocations||[]).filter(a=>a.period===period&&a.sourceId==='__UNALLOCATED__').reduce((n,a)=>n+(+a.amount||0),0);
+ balances.innerHTML=`<h3>Saldo das receitas — ${period}</h3><div class="tablewrap"><table class="tbl"><thead><tr><th>Origem</th><th>Receita do mês</th><th>Já utilizada</th><th>Saldo restante</th><th>Situação</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhuma fonte cadastrada.</td></tr>'}</tbody></table></div><div class="note"><b>Despesas sem fonte disponível:</b> ${money(unallocated)}. Esse valor aparece quando o gasto pago supera as receitas confirmadas ou quando o INSS ainda não foi confirmado.</div><h3>Últimas alocações</h3><div class="tablewrap"><table class="tbl"><thead><tr><th>Data</th><th>Despesa</th><th>Origem utilizada</th><th>Valor</th></tr></thead><tbody>${(S.incomeAllocations||[]).filter(a=>a.period===period).slice().reverse().slice(0,20).map(a=>`<tr><td>${br(a.date)}</td><td>${esc(a.description)}</td><td>${esc(a.sourceName)}</td><td>${money(a.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Nenhuma despesa distribuída neste mês.</td></tr>'}</tbody></table></div>`;
+}
+function render(){fill();renderInvoiceDashboard();metrics.innerHTML=[['Limite total',money(totalLimit()),''],['Limite comprometido',money(totalCommit()),(totalLimit()?((totalCommit()/totalLimit())*100).toFixed(1):0)+'% do limite'],['Limite realmente disponível',money(Math.max(0,totalLimit()-totalCommit())),'após faturas futuras'],['INSS previsto',money(S.beneficiaries.reduce((s,b)=>s+(+b.amount||0),0)),'valor configurado; confirmar crédito no banco'],['Receitas recebidas',money(S.revenues.filter(r=>r.status==='Recebida').reduce((s,r)=>s+(+r.amount||0),0)),'extras marcadas como recebidas'],['Receitas previstas/pendentes',money(S.revenues.filter(r=>['Prevista','Pendente','A confirmar',undefined,null,''].includes(r.status)).reduce((s,r)=>s+(+r.amount||0),0)),'não somadas às recebidas'],['Parcelas futuras',money(futureDebts()),'empréstimos + consórcios'],['Amortizações',money(S.amortizations.reduce((s,a)=>s+(+a.amount||0),0)),'extraordinárias'],['Cartões com vencimento',S.cards.filter(c=>c.dueDate).length+'/'+S.cards.length,'configurados']].map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+alerts.innerHTML=S.cards.filter(c=>(c.limit>0&&committed(c)/c.limit>=.8)||(!c.dueDate&&c.limit>0)).map(c=>`<div class="alert"><b>${esc(c.name)}:</b> ${!c.dueDate?'vencimento não informado.':'comprometimento de '+(committed(c)/c.limit*100).toFixed(1)+'%.'}</div>`).join('');
+dashCards.innerHTML=S.cards.map(c=>{let cm=committed(c),cu=current(c),av=Math.max(0,c.limit-cm),pc=c.limit?cm/c.limit*100:0;return`<tr><td><b>${esc(c.name)}</b></td><td>${money(c.limit)}</td><td>${money(cu)}</td><td>${money(cm-cu)}</td><td><b>${money(cm)}</b></td><td><b>${money(av)}</b></td><td><span class="tag ${pc>=80?'red':pc>=50?'yellow':'green'}">${pc.toFixed(1)}%</span></td><td>${br(c.dueDate)}</td></tr>`}).join('');
+invoiceTable.innerHTML=(()=>{const base=S.purchases.filter(p=>+p.total>0).map(p=>{let c=card(p.cardId),m=(p.installments||[])[0]?.month||p.date.slice(0,7);return{date:p.date,card:c?.name||'',month:m,value:+p.total||0,due:c?.dueDate||'',future:false}});let ff=[];try{ff=JSON.parse(localStorage.getItem('controle_financeiro_jose_willian_v12_faturas_futuras_clean')||'[]').filter(x=>Number(x.value)>0).filter(x=>{const cid=x.cardId||S.cards.find(c=>String(c.name||'').trim().toLowerCase()===String(x.card||'').trim().toLowerCase())?.id;const month=String(x.month||String(x.due||'').slice(0,7));return !base.some(p=>p.cardId===cid&&p.month===month)&&!paidInvoiceMonth(cid,month)&&!isPaidFlag(x.paid)&&!isPaidFlag(x.status)&&!x.paidAt;}).map(x=>({date:x.due,card:x.card||S.cards.find(c=>c.id===x.cardId)?.name||'',month:x.month,value:+x.value||0,due:x.due,future:true}));}catch(e){}const all=base.concat(ff).sort((a,b)=>b.date.localeCompare(a.date));return all.map(x=>`<tr><td>${x.future?'FUTURA':br(x.date)}</td><td>${esc(x.card)}</td><td>${x.month}</td><td>${money(x.value)}</td><td>${br(x.due)}</td></tr>`).join('')||'<tr><td colspan="5">Nenhuma fatura.</td></tr>';})();
+document.getElementById('history').innerHTML=S.purchases.filter(p=>+p.total>0).sort((a,b)=>b.date.localeCompare(a.date)).flatMap(p=>{let c=card(p.cardId);const parts=(p.installments&&p.installments.length?p.installments:[{month:p.date.slice(0,7),amount:p.total,paid:!!p.paid}]);return parts.map((it,idx)=>`<tr><td>${br(p.date)}</td><td>${esc(c?.name||'')}</td><td>${it.month||p.date.slice(0,7)}</td><td>${esc(p.desc)}${parts.length>1?' ('+(idx+1)+'/'+parts.length+')':''}</td><td>${money(it.amount??p.total)}</td><td>${br(dueForMonth(c,it.month||p.date.slice(0,7)))}</td><td><span class="tag ${it.paid?'green':'yellow'}">${it.paid?'PAGA':'EM ABERTO'}</span></td><td>${it.paid?`<button class="btn" onclick="togglePurchasePaid('${p.id}',${idx},false)">Desfazer baixa</button>`:`<button class="btn green" onclick="togglePurchasePaid('${p.id}',${idx},true)">Dar baixa</button>`} <button class="btn" onclick="editPurchase('${p.id}')">Alterar</button> <button class="btn red" onclick="delPurchase('${p.id}')">Excluir</button></td></tr>`) }).join('')||'<tr><td colspan="8">Nenhum lançamento.</td></tr>';
+cardSettings.innerHTML=S.cards.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${money(c.limit)}</td><td>${c.due??'—'}</td><td>${br(c.dueDate)}</td><td>${money(committed(c))}</td><td>${money(Math.max(0,c.limit-committed(c)))}</td><td><button class="btn" onclick="editCard('${c.id}')">Alterar</button></td></tr>`).join('');
+benefits.innerHTML=S.beneficiaries.map(b=>{const ok=(b.confirmedMonths||[]).includes(today().slice(0,7));return `<tr><td>${esc(b.name)}</td><td>${money(b.amount)}</td><td>${b.final??'Não informado'}</td><td>${b.automatic?'Sim':'Não'}</td><td><span class="tag ${ok?'green':'yellow'}">${ok?'RECEBIMENTO CONFIRMADO':'PREVISTA — confirmar no extrato'}</span></td><td>${ok?'—':`<button class="btn green" onclick="confirmInssFor('${b.id}')">Confirmar crédito</button>`}</td></tr>`}).join('');
+revenues.innerHTML=S.revenues.map(r=>{if(!r.status)r.status='A confirmar';const st=r.status;return `<tr><td>${br(r.date)}</td><td>${esc(r.person)}</td><td>${esc(r.desc)}</td><td>${money(r.amount)}</td><td><span class="tag ${st==='Recebida'?'green':st==='Cancelada'?'red':'yellow'}">${esc(st)}</span></td><td>${esc(r.account||'—')}</td><td>${br(r.receivedDate)}</td><td><button class="btn" onclick="editRevenue('${r.id}')">Alterar</button> <button class="btn red" onclick="delRevenue('${r.id}')">Excluir</button></td></tr>`}).join('')||'<tr><td colspan="8">Nenhuma receita extra.</td></tr>'; 
+renderIncomeControl();
+document.getElementById("debtRows").innerHTML=S.debts.map(d=>{
+ let rem=remainingCount(d),fv=rem*(+d.install||0),legacy=(+d.extra||0);
+ return `<tr>
+ <td><span class="tag ${d.type==='Empréstimo'?'yellow':'green'}">${esc(d.type)}</span></td>
+ <td><b>${esc(d.inst)}</b></td>
+ <td>${money(d.contracted??d.principal)}</td>
+ <td>${money(grossTotal(d))}</td>
+ <td>${money(d.install)}</td>
+ <td>${d.paid}/${d.total}</td>
+ <td><b>${money(d.type==='Consórcio'?(d.officialBalance??0):balance(d))}</b>${d.type==='Empréstimo'&&d.rate?`<div class="loan-sub">principal estimado</div>`:''}${d.type==='Consórcio'?`<div class="loan-sub">saldo informado pela administradora</div><div class="loan-sub">carta atualizada: ${money(d.creditUpdated??d.principal)}</div>`:''}${d.type==='Empréstimo'&&d.projectedPayoff?`<div class="loan-sub">quitação estimada ${money(d.projectedPayoff)} em ${br(d.projectedPayoffDate)}</div>`:''}</td>
+ <td>${rem} × ${money(d.install)}<br><b>${money(fv)}</b></td>
+ <td>${money((+d.extra||0)+S.amortizations.filter(a=>a.debtId===d.id).reduce((z,a)=>z+(+a.amount||0),0))}</td>
+ <td>${(+d.rate||0).toFixed(2)}%</td>
+ <td>${br(d.due)}</td>
+ <td class="loan-actions">
+   <button class="btn" onclick="editDebt('${d.id}')">Alterar</button>
+   ${rem?`<button class="btn green" onclick="payDebtInstallment('${d.id}')">Dar baixa parcela</button>`:''}
+   ${d.type==='Empréstimo'&&rem?`<button class="btn" onclick="selAm('${d.id}')">Amortizar</button>`:''}
+ </td>
+ </tr>`;
+}).join('');
+amort.innerHTML=S.amortizations.map(a=>{
+ let d=S.debts.find(x=>x.id===a.debtId);
+ let before= d ? balance({...d, ...{}})+(+a.amount||0) : 0;
+ let after= d ? Math.max(0,balance(d)) : 0;
+ return `<tr><td>${br(a.date)}</td><td>${esc(d?.inst||'')}</td><td>${money(a.amount)}</td><td>${a.mode==='parcela'?'Reduzir parcela':'Reduzir prazo'}</td><td>${money(after)}</td><td><button class="btn red" onclick="delAm('${a.id}')">Excluir</button></td></tr>`;
+}).join('')||'<tr><td colspan="6">Nenhuma amortização.</td></tr>';
+const auditEl=document.getElementById('auditPanel');if(auditEl){const issues=auditIssues();auditEl.innerHTML=issues.length?'<ul>'+issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>Nenhuma divergência matemática detectada nos campos comparados. Isso não substitui a conferência com os contratos e faturas oficiais.</p>';}
+reportBody.innerHTML=`
+<div class="print-summary grid report-summary">
+  <div class="metric"><small>Limite total</small><strong>${money(totalLimit())}</strong></div>
+  <div class="metric"><small>Comprometido real</small><strong>${money(totalCommit())}</strong></div>
+  <div class="metric"><small>Limite realmente disponível</small><strong>${money(Math.max(0,totalLimit()-totalCommit()))}</strong></div>
+  <div class="metric"><small>Parcelas futuras</small><strong>${money(futureDebts())}</strong></div>
+</div>
+<div class="box report-section" data-category="cartoes">
+<h2>1. Cartões — comprometimento real</h2>
+<table class="tbl"><tr><th>Cartão</th><th>Limite</th><th>Atual</th><th>Futuras</th><th>Comprometido</th><th>Livre real</th><th>Uso</th><th>Venc.</th></tr>
+${S.cards.map(c=>{let cm=committed(c),cu=current(c);return`<tr><td><b>${esc(c.name)}</b></td><td>${money(c.limit)}</td><td>${money(cu)}</td><td>${money(Math.max(0,cm-cu))}</td><td><b>${money(cm)}</b></td><td><b>${money(Math.max(0,c.limit-cm))}</b></td><td>${c.limit?(cm/c.limit*100).toFixed(1):'0.0'}%</td><td>${br(c.dueDate)}</td></tr>`}).join('')}
+</table>
+<p class="print-note">Comprometido real = fatura atual + faturas futuras + parcelas futuras de compras de cartão ainda não pagas.</p>
+</div>
+<div class="box report-section" data-category="faturas">
+<h2>2. Faturas lançadas</h2>
+<table class="tbl"><tr><th>Data do lançamento</th><th>Cartão</th><th>Mês da fatura</th><th>Valor</th><th>Vencimento</th></tr>
+${(()=>{const base=S.purchases.filter(p=>+p.total>0).map(p=>{let c=card(p.cardId);return`<tr><td>${br(p.date)}</td><td>${esc(c?.name||'')}</td><td>${(p.installments||[])[0]?.month||''}</td><td>${money(p.total)}</td><td>${br(c?.dueDate)}</td></tr>`});let ff=[];try{ff=JSON.parse(localStorage.getItem('controle_financeiro_jose_willian_v12_faturas_futuras_clean')||'[]').filter(x=>Number(x.value)>0).map(x=>`<tr><td>FUTURA</td><td>${esc(x.card||'')}</td><td>${x.month||''}</td><td>${money(x.value)}</td><td>${br(x.due)}</td></tr>`);}catch(e){}const rows=base.concat(ff).join('');return rows||'<tr><td colspan="5">Nenhuma fatura.</td></tr>';})()}
+</table>
+</div>
+<div class="box report-section" data-category="emprestimos">
+<h2>3. Empréstimos</h2>
+<table class="tbl"><tr><th>Instituição</th><th>Valor contratado</th><th>Total bruto</th><th>Parcela</th><th>Pagas</th><th>Restantes</th><th>Saldo principal estimado</th><th>Amortizações</th><th>Total futuro</th><th>Juros/encargos futuros estimados</th><th>Quitação projetada</th><th>Taxa</th><th>Venc.</th></tr>
+${S.debts.filter(d=>d.type==='Empréstimo').map(d=>`<tr><td><b>${esc(d.inst)}</b></td><td>${money(d.contracted??d.principal)}</td><td>${money(grossTotal(d))}</td><td>${money(d.install)}</td><td>${d.paid}/${d.total}</td><td>${remainingCount(d)}</td><td>${money(balance(d))}</td><td>${money((+d.extra||0)+S.amortizations.filter(a=>a.debtId===d.id).reduce((z,a)=>z+(+a.amount||0),0))}</td><td>${money(futureDebtValue(d))}</td><td>${money(loanInterestFuture(d))}</td><td>${d.projectedPayoff?money(d.projectedPayoff)+' (estimativa em '+br(d.projectedPayoffDate)+')':'Não calculada'}</td><td>${(+d.rate||0).toFixed(2)}%</td><td>${br(d.due)}</td></tr>`).join('')}
+</table>
+<p class="print-note">O saldo principal estimado usa a taxa mensal cadastrada quando disponível. O total futuro é a soma das parcelas restantes. A quitação projetada do Meu Tudo é uma estimativa matemática em 23/10/2026, não um saldo oficial da credora.</p>
+</div>
+<div class="box report-section" data-category="consorcios">
+<h2>4. Consórcios</h2>
+<table class="tbl"><tr><th>Instituição</th><th>Carta</th><th>Parcela</th><th>Pagas</th><th>Saldo devedor informado</th><th>Restantes</th><th>Total futuro</th><th>Venc.</th></tr>
+${S.debts.filter(d=>d.type==='Consórcio').map(d=>`<tr><td><b>${esc(d.inst)}</b></td><td>${money(d.creditUpdated??d.principal)}</td><td>${money(d.install)}</td><td>${d.paid}/${d.total}</td><td>${money(d.officialBalance??0)}</td><td>${remainingCount(d)}</td><td>${money(futureDebtValue(d))}</td><td>${br(d.due)}</td></tr>`).join('')}
+</table>
+</div>
+<div class="box report-section" data-category="receitas">
+<h2>5. Receitas</h2>
+<table class="tbl"><tr><th>Beneficiário</th><th>Origem</th><th>Descrição</th><th>Valor</th><th>Tipo</th></tr>
+${S.beneficiaries.map(b=>`<tr><td>${esc(b.name)}</td><td>INSS</td><td>Benefício automático</td><td>${money(b.amount)}</td><td>Automática</td></tr>`).join('')}
+${S.revenues.map(r=>`<tr><td>${esc(r.person)}</td><td>Receita extra</td><td>${esc(r.desc)}</td><td>${money(r.amount)}</td><td>Manual</td></tr>`).join('')}
+</table>
+</div>
+<div class="box report-section" data-category="amortizacoes">
+<h2>6. Amortizações extraordinárias</h2>
+<table class="tbl"><tr><th>Data</th><th>Instituição</th><th>Valor</th><th>Efeito</th><th>Saldo principal após evento</th></tr>
+${S.amortizations.map(a=>{let d=S.debts.find(x=>x.id===a.debtId);return`<tr><td>${br(a.date)}</td><td>${esc(d?.inst||'')}</td><td>${money(a.amount)}</td><td>${a.mode==='parcela'?'Reduzir parcela':'Reduzir prazo'}</td><td>${money(d?balance(d):0)}</td></tr>`}).join('')||'<tr><td colspan="5">Nenhuma amortização registrada.</td></tr>'}
+</table>
+</div>
+<div class="box report-section" data-category="geral">
+<h2>7. Observações de controle</h2>
+<p class="print-note">Limite do cartão e comprometimento do cartão são indicadores distintos. Saldo de carta de consórcio e parcelas futuras também são indicadores distintos. Empréstimo contratado, total bruto das parcelas, saldo principal estimado e total futuro não devem ser somados como se fossem a mesma grandeza.</p>
+</div>`;}
+
+function futureDebtValue(d){return remainingCount(d)*(+d.install||0)}
+function payDebtInstallment(id){const d=S.debts.find(x=>x.id===id);if(!d||remainingCount(d)<=0)return alert('Não há parcelas em aberto.');if(!confirm('Confirmar pagamento da parcela de '+money(d.install)+' de '+d.inst+'?'))return;d.paid=(+d.paid||0)+1;if(d.due){const dt=new Date(d.due+'T12:00:00');const targetDay=dt.getDate();dt.setDate(1);dt.setMonth(dt.getMonth()+1);dt.setDate(Math.min(targetDay,new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate()));d.due=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}d.lastPaymentDate=today();d.payments=d.payments||[];const payment={id:uid(),date:today(),amount:+d.install||0,installment:d.paid};d.payments.push(payment);allocateExpense('debt:'+d.id+':'+payment.id,payment.date,payment.amount,'Parcela '+d.inst+' — '+d.paid+'/'+d.total);save();alert('Parcela baixada. O vencimento foi avançado para '+br(d.due)+'. A origem do valor foi registrada no controle de receitas.')}
+function editDebt(id){
+  if(!pass())return;
+  const d=S.debts.find(x=>x.id===id); if(!d)return;
+  dType.value=d.type||'Empréstimo';
+  dInst.value=d.inst||'';
+  dContracted.value=d.contracted??d.principal??'';
+  dGross.value=d.grossTotal??((+d.total||0)*(+d.install||0));
+  dInstall.value=d.install??'';
+  dTotal.value=d.total??'';
+  dPaid.value=d.paid??'';
+  dRate.value=d.rate??0;
+  dDue.value=d.due||'';
+  dObs.value=d.loanNote||d.obs||'';
+  window._editingDebt=id;
+  alert('Dados de '+(d.type==='Consórcio'?'consórcio':'empréstimo')+' carregados. Revise e clique em SALVAR ALTERAÇÃO.');
+  document.getElementById('debts').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function clearDebtForm(){
+  ['dInst','dContracted','dGross','dInstall','dTotal','dPaid','dRate','dDue','dObs'].forEach(id=>document.getElementById(id).value='');
+  dType.value='Empréstimo'; window._editingDebt=null; document.getElementById('saveDebtBtn').textContent='✓ SALVAR ALTERAÇÃO';
+}
+function newDebtForm(){clearDebtForm();dType.value='Empréstimo';document.getElementById('saveDebtBtn').textContent='＋ CADASTRAR EMPRÉSTIMO';document.getElementById('debts').scrollIntoView({behavior:'smooth',block:'center'});dInst.focus();}
+function saveDebtForm(){
+  const creating=!window._editingDebt;
+  if(!pass())return;
+  let d=creating?null:S.debts.find(x=>x.id===window._editingDebt); if(!creating&&!d)return;
+  const tipo=creating?(dType.value||'Empréstimo'):d.type;
+  const total=+dTotal.value||0, paid=+dPaid.value||0, inst=+dInstall.value||0;
+  if(total<1||paid<0||paid>total)return alert('Confira o total de parcelas e as parcelas pagas.');
+  if(inst<=0)return alert('Informe o valor da parcela.');
+  if(!dInst.value.trim())return alert('Informe a instituição ou o nome do empréstimo.');
+  const contratado=+dContracted.value||0;
+  if(contratado<=0)return alert('Informe o valor contratado ou o valor da carta.');
+  if(creating){d={id:uid(),type:tipo,paid:0,extra:0,payments:[]};S.debts.push(d);}
+  d.type=tipo; d.inst=dInst.value.trim()||d.inst;
+  d.contracted=contratado;
+  d.principal=contratado;
+  d.install=inst;
+  d.total=total;
+  d.paid=paid;
+  d.due=dDue.value||null;
+  d.obs=dObs.value||'';
+  d.loanNote=d.type==='Empréstimo' ? (dObs.value||'') : d.obs;
+  d.rate=d.type==='Empréstimo' ? (+dRate.value||0) : 0;
+  d.grossTotal=+dGross.value||total*inst;
+  save(); clearDebtForm();
+  alert(creating?(d.type==='Consórcio'?'Consórcio cadastrado':'Empréstimo cadastrado')+' com sucesso.':(d.type==='Consórcio'?'Consórcio':'Empréstimo')+' atualizado com sucesso.');
+}
+function loanProjection(d, extra){
+  const P=+d.contracted||+d.principal||0, r=(+d.rate||0)/100, p=+d.install||0, paid=+d.paid||0;
+  let bal=P;
+  if(P>0 && r>0 && p>0){
+    for(let i=0;i<paid;i++) bal=Math.max(0,bal-(p-bal*r));
+  }else{
+    bal=Math.max(0,P-paid*p);
+  }
+  const legacy=(+d.extra||0);
+  const historical=S.amortizations.filter(a=>a.debtId===d.id).reduce((s,a)=>s+(+a.amount||0),0);
+  const before=Math.max(0,bal-legacy-historical), after=Math.max(0,before-extra);
+  let newPayment=p, newCount=remainingCount(d);
+  if(r>0 && after>0){
+    if(aMode.value==='parcela'){
+      const n=Math.max(1,remainingCount(d));
+      newPayment=after*r/(1-Math.pow(1+r,-n));
+      newCount=n;
+    }else{
+      const raw=-Math.log(1-r*after/p)/Math.log(1+r);
+      newCount=Math.max(1,Math.ceil(raw));
+      newPayment=p;
+    }
+  }else if(after<=0){newCount=0;newPayment=0;}
+  else if(aMode.value==='prazo' && p>0){newCount=Math.ceil(after/p);}
+  return {before,after,newPayment,newCount};
+}
+function simulateAmort(){
+  const d=S.debts.find(x=>x.id===aDebt.value), v=+aValue.value||0;
+  if(!d||v<=0)return alert('Selecione o empréstimo e informe o valor.');
+  const x=loanProjection(d,v);
+  amortPreview.innerHTML=`<div class="calc-grid">
+    <div><small>Saldo principal estimado antes</small><b>${money(x.before)}</b></div>
+    <div><small>Amortização</small><b>${money(v)}</b></div>
+    <div><small>Saldo depois</small><b>${money(x.after)}</b></div>
+    <div><small>Efeito escolhido</small><b>${aMode.value==='parcela'?'Reduzir parcela':'Reduzir prazo'}</b></div>
+    <div><small>Nova parcela estimada</small><b>${money(x.newPayment)}</b></div>
+    <div><small>Parcelas estimadas restantes</small><b>${x.newCount}</b></div>
+  </div>`;
+}
+function fill(){pCard.innerHTML=S.cards.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');aDebt.innerHTML=S.debts.filter(d=>d.type==='Empréstimo'&&d.total>d.paid).map(d=>`<option value="${d.id}">${esc(d.inst)} — ${money(d.install)}</option>`).join('');if(!pDate.value)pDate.value=today();if(!pMonth.value)pMonth.value=today().slice(0,7);if(!rDate.value)rDate.value=today();if(!aDate.value)aDate.value=today()}
+function dueForMonth(c,month){if(!c||!month)return null;const [y,m]=month.split('-').map(Number);const day=Math.min(Number(c.due)||1,new Date(y,m,0).getDate());return y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0')}
+function togglePurchasePaid(id,index,paid){const p=S.purchases.find(x=>x.id===id);if(!p)return;const parts=p.installments||[];if(!parts[index])return;const it=parts[index],key='purchase:'+id+':'+index;it.paid=!!paid;it.paidAt=paid?today():null;p.paid=parts.length>0&&parts.every(x=>x.paid);if(paid)allocateExpense(key,it.paidAt,+it.amount||+p.total||0,(p.desc||'Compra')+' — '+(card(p.cardId)?.name||'cartão'));else removeExpenseAllocation(key);S.history=S.history.map(x=>x.id===id?structuredClone(p):x);save();alert(paid?'Baixa registrada. A origem do valor foi distribuída conforme a prioridade das receitas.':'Baixa desfeita. A alocação da receita também foi estornada.')}
+function addPurchase(){if(!S.cards.length||!pCard.value)return alert('Cadastre ou selecione um cartão antes de lançar a compra.');let v=+pValue.value;if(v<=0)return alert('Informe um valor maior que zero.');let n=Math.max(1,+pInst.value||1),m=pMonth.value||today().slice(0,7),rest=v,p={id:uid(),date:pDate.value||today(),type:'credito',cardId:pCard.value,desc:pDesc.value||'FATURA',cat:pCat.value,obs:pObs.value||'',total:v,paid:false,unexpected:false,installments:[]};for(let i=0;i<n;i++){let d=new Date(m+'-01T00:00:00');d.setMonth(d.getMonth()+i);let a=i===n-1?+rest.toFixed(2):Math.floor(v/n*100)/100;rest-=a;p.installments.push({month:d.toISOString().slice(0,7),amount:+a.toFixed(2),paid:false})}S.purchases.push(p);S.history.push(structuredClone(p));save();pValue.value='';alert('Fatura/compra confirmada. O limite comprometido foi recalculado.')}
+function editPurchase(id){if(!pass())return;let p=S.purchases.find(x=>x.id===id);if(!p)return;open('Alterar fatura',`<div class="form"><label>Data<input id="eDate" type="date" value="${p.date}"></label><label>Cartão<select id="eCard">${S.cards.map(c=>`<option value="${c.id}" ${c.id===p.cardId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Mês<input id="eMonth" type="month" value="${p.installments?.[0]?.month||p.date.slice(0,7)}"></label><label>Valor<input id="eValue" type="number" step="0.01" value="${p.total}"></label></div>`);msave.onclick=()=>{let v=+eValue.value;if(v<=0){S.purchases=S.purchases.filter(x=>x.id!==id);S.history=S.history.filter(x=>x.id!==id)}else{p.date=eDate.value;p.cardId=eCard.value;p.total=v;p.installments=[{month:eMonth.value,amount:v,paid:false}];S.history=S.history.map(x=>x.id===id?structuredClone(p):x)}save();close()}}
+function delPurchase(id){if(!pass()||!confirm('Excluir lançamento?'))return;S.purchases=S.purchases.filter(x=>x.id!==id);S.history=S.history.filter(x=>x.id!==id);save()}
+function addCard(){
+  const name=document.getElementById('newCardName').value.trim();
+  const limit=Number(document.getElementById('newCardLimit').value);
+  const dueRaw=document.getElementById('newCardDue').value;
+  const due=dueRaw===''?null:Number(dueRaw);
+  const dueDate=document.getElementById('newCardDueDate').value||null;
+  if(!name)return alert('Informe o nome do cartão.');
+  if(!Number.isFinite(limit)||limit<0)return alert('Informe um limite válido (zero é permitido se o cartão não tiver limite definido).');
+  if(due!==null&&(!Number.isInteger(due)||due<1||due>31))return alert('O dia de vencimento deve ser entre 1 e 31.');
+  if(S.cards.some(c=>String(c.name||'').trim().toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')))return alert('Já existe um cartão com esse nome. Confira a lista antes de cadastrar.');
+  S.cards.push({id:uid(),name,limit,due,dueDate});
+  save();
+  document.getElementById('newCardName').value='';
+  document.getElementById('newCardLimit').value='';
+  document.getElementById('newCardDue').value='';
+  document.getElementById('newCardDueDate').value='';
+  alert('Cartão cadastrado. Ele já está disponível nos lançamentos e nas faturas futuras.');
+}
+function editCard(id){if(!pass())return;let c=card(id);open('Alterar cartão',`<div class="form"><label>Limite<input id="eLimit" type="number" step="0.01" value="${c.limit}"></label><label>Dia<input id="eDue" type="number" min="1" max="31" value="${c.due||10}"></label><label>Próximo vencimento<input id="eDueDate" type="date" value="${c.dueDate||''}"></label></div>`);msave.onclick=()=>{c.limit=+eLimit.value;c.due=+eDue.value;c.dueDate=eDueDate.value||null;save();close()}}
+function addRevenue(){let v=+rValue.value;if(v<=0)return alert('Informe um valor maior que zero.');const status=rStatus.value;const receivedDate=status==='Recebida'?(rReceivedDate.value||rDate.value||today()):(rReceivedDate.value||'');S.revenues.push({id:uid(),date:rDate.value||today(),person:rPerson.value,desc:rDesc.value||'RECEITA EXTRA',amount:v,status,account:rAccount.value.trim(),receivedDate});save();rValue.value='';rDesc.value='';rAccount.value='';rReceivedDate.value='';rStatus.value='Prevista';alert('Receita registrada com status '+status+'.');}
+function editRevenue(id){if(!pass())return;let r=S.revenues.find(x=>x.id===id);if(!r.status)r.status='A confirmar';open('Alterar e conciliar receita',`<div class="form"><label>Data prevista/registro<input id="eRDate" type="date" value="${r.date||''}"></label><label>Beneficiário<select id="eRPerson"><option ${r.person==='Willian'?'selected':''}>Willian</option><option ${r.person==='José'?'selected':''}>José</option></select></label><label>Descrição<input id="eRDesc" value="${esc(r.desc)}"></label><label>Valor (R$)<input id="eRValue" type="number" min="0" step="0.01" value="${r.amount}"></label><label>Status<select id="eRStatus">${['Prevista','Recebida','Pendente','Cancelada','A confirmar'].map(x=>`<option value="${x}" ${r.status===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Conta de destino<input id="eRAccount" value="${esc(r.account||'')}" placeholder="Ex.: Itaú, Caixa, dinheiro"></label><label>Data em que recebeu<input id="eRReceivedDate" type="date" value="${r.receivedDate||''}"></label></div>`);msave.onclick=()=>{r.date=eRDate.value||today();r.person=eRPerson.value;r.desc=eRDesc.value;r.amount=+eRValue.value;r.status=eRStatus.value;r.account=eRAccount.value.trim();r.receivedDate=r.status==='Recebida'?(eRReceivedDate.value||r.date):eRReceivedDate.value;save();close()}}
+function delRevenue(id){if(!pass()||!confirm('Excluir receita?'))return;S.revenues=S.revenues.filter(x=>x.id!==id);save()}
+function selAm(id){aDebt.value=id;tab('debts',document.querySelectorAll('.nav button')[4]);aValue.focus()}
+function addAmort(){
+ let v=+aValue.value,d=S.debts.find(x=>x.id===aDebt.value);
+ if(!d||v<=0)return alert('Informe empréstimo e valor.');
+ let x=loanProjection(d,v);
+ const amort={id:uid(),debtId:d.id,amount:v,date:aDate.value||today(),mode:aMode.value,
+   balanceBefore:x.before,balanceAfter:x.after,projectedPayment:x.newPayment,projectedRemaining:x.newCount};S.amortizations.push(amort);allocateExpense('amort:'+amort.id,amort.date,amort.amount,'Amortização — '+d.inst);
+ save();aValue.value='';simulateAmort();alert('Amortização registrada. A parcela paga não foi alterada automaticamente; o efeito ficou registrado como simulação.');
+}
+function delAm(id){if(!pass()||!confirm('Excluir amortização?'))return;S.amortizations=S.amortizations.filter(x=>x.id!==id);removeExpenseAllocation('amort:'+id);save()}
+function open(t,b){mtitle.textContent=t;mbody.innerHTML=b;modal.classList.add('show')}function close(){modal.classList.remove('show')}
+function backup(){const payload={...S,futureInvoices:typeof ffLoad==='function'?ffLoad():[]};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='backup-controle-financeiro-v7-'+today()+'.json';a.click()}
+function restore(i){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.cards||!Array.isArray(x.cards))throw 0;for(const k of ['purchases','history','debts','mov','revenues','amortizations','beneficiaries'])if(!Array.isArray(x[k]))x[k]=[];if(!confirm('Restaurar este backup substituirá os dados atualmente abertos nesta versão. Faça uma cópia de segurança antes. Continuar?'))return;const restoredFuture=Array.isArray(x.futureInvoices)?x.futureInvoices:buildFutureInvoicesFromPurchases(x);delete x.futureInvoices;x.incomePriority??=(x.beneficiaries||[]).map(b=>b.id);x.incomeAllocations??=[];(x.beneficiaries||[]).forEach(b=>{b.confirmedMonths??=[]});S=x;save();if(typeof ffSave==='function')ffSave(restoredFuture);if(typeof ffRender==='function')ffRender();if(typeof render==='function')render();alert('Backup restaurado. As Faturas Futuras também foram recuperadas ou reconstruídas a partir das faturas em aberto do backup. Confira os avisos da auditoria.')}catch(e){alert('Backup inválido ou não foi possível restaurar.')}};r.readAsText(f)}
+function printCategory(category){document.body.dataset.printCategory=category||'geral';tab('report',null);printWhen.textContent=new Date().toLocaleString('pt-BR')+' • '+({geral:'Relatório geral',faturas:'Faturas',emprestimos:'Empréstimos',consorcios:'Consórcios',cartoes:'Cartões',receitas:'Receitas',amortizacoes:'Amortizações'}[category]||'Relatório');setTimeout(()=>window.print(),180)}function printGeneral(){printCategory('geral')}window.addEventListener('afterprint',()=>{delete document.body.dataset.printCategory;});
+render();clearDebtForm();
+</script>
+
+<script>
+const FF_KEY='controle_financeiro_jose_willian_v12_faturas_futuras_clean';
+
+function ffLoad(){
+  try{return JSON.parse(localStorage.getItem(FF_KEY)||'[]')}
+  catch(e){return[]}
+}
+function ffSave(a){localStorage.setItem(FF_KEY,JSON.stringify(Array.isArray(a)?a:[]));window.scheduleCloudSave?.()}
+function buildFutureInvoicesFromPurchases(state){
+  const cards=Array.isArray(state?.cards)?state.cards:[],purchases=Array.isArray(state?.purchases)?state.purchases:[],groups=new Map();
+  for(const p of purchases){
+    if(!p||p.type!=='credito'||!(Number(p.total)>0)||!p.cardId||!String(p.desc||'').trim().toUpperCase().includes('FATURA'))continue;
+    const parts=Array.isArray(p.installments)&&p.installments.length?p.installments:[{month:String(p.date||'').slice(0,7),amount:p.total,paid:p.paid}];
+    for(const it of parts){
+      const month=String(it.month||String(p.date||'').slice(0,7));
+      if(!/^\d{4}-\d{2}$/.test(month)||p.paid===true||it.paid===true||isPaidFlag(p.status)||isPaidFlag(it.status))continue;
+      const card=cards.find(c=>String(c.id)===String(p.cardId));if(!card)continue;
+      const key=String(card.id)+'|'+month;if(!groups.has(key))groups.set(key,{id:'restored_'+String(card.id)+'_'+month.replace('-',''),cardId:card.id,card:card.name,month,value:0,due:dueForMonth(card,month),status:'future'});
+      groups.get(key).value+=Math.max(0,Number(it.amount??p.total)||0);
+    }
+  }
+  return [...groups.values()].filter(x=>x.value>0);
+}
+// Migração única V21: completa a lista separada com faturas em aberto do backup principal, sem duplicar cartão/mês.
+const FF_MIGRATION_KEY='controle_financeiro_jose_willian_v21_ff_migration_done';
+if(localStorage.getItem(FF_MIGRATION_KEY)!=='1'){
+  const existing=ffLoad(),known=new Set(existing.map(x=>String(x.cardId||'')+'|'+String(x.month||'')));
+  const recovered=buildFutureInvoicesFromPurchases(S).filter(x=>!known.has(String(x.cardId)+'|'+String(x.month)));
+  ffSave(existing.concat(recovered));
+  localStorage.setItem(FF_MIGRATION_KEY,'1');
+}
+function ffMonthName(s){
+  if(!s)return '';
+  const [y,m]=s.split('-').map(Number);
+  return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+}
+function ffPopulate(){
+  const c=document.getElementById('ffCard'),m=document.getElementById('ffMonth');
+  if(!c||!m)return;
+  c.innerHTML=S.cards.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  c.onchange=ffUpdateDue;
+  m.onchange=ffUpdateDue;
+  const now=new Date();
+  let o='';
+  for(let i=0;i<24;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+    const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    o+=`<option value="${s}">${ffMonthName(s)}</option>`;
+  }
+  m.innerHTML=o;
+  ffUpdateDue();
+}
+function ffUpdateDue(){
+  const c=document.getElementById('ffCard'),m=document.getElementById('ffMonth'),d=document.getElementById('ffDue');
+  if(!c||!m||!d)return;
+  const card=S.cards.find(x=>x.id===c.value);
+  if(!card)return;
+  const [y,mo]=m.value.split('-').map(Number);
+  const last=new Date(y,mo,0).getDate();
+  const registeredDay=Number(card.due);
+  const day=Math.min(Number.isFinite(registeredDay)&&registeredDay>0?registeredDay:1,last);
+  const date=new Date(y,mo-1,day);
+  const iso=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+  d.innerHTML=`<option value="${iso}">${date.toLocaleDateString('pt-BR')}</option>`;
+}
+function ffShow(btn){
+  tab('futureInvoices',btn);
+  ffPopulate();
+  ffRender();
+}
+function ffConfirm(){
+  const c=document.getElementById('ffCard'),m=document.getElementById('ffMonth');
+  const v=document.getElementById('ffValue'),d=document.getElementById('ffDue');
+  const value=Number(v.value);
+  if(!isFinite(value)||value<=0)return alert('Digite o valor da fatura.');
+  const card=S.cards.find(x=>x.id===c.value);
+  if(!card)return alert('Selecione o cartão.');
+  const a=ffLoad();
+  a.push({id:'ff_'+Date.now(),cardId:card.id,card:card.name,month:m.value,value:value,due:d.value,status:'future'});
+  ffSave(a);
+  v.value='';
+  ffRender();
+  if(typeof render==='function')render();
+  alert('Fatura futura cadastrada com sucesso.');
+}
+function ffRender(){
+  const body=document.getElementById('ffRows');
+  if(!body)return;
+  const a=ffLoad().filter(x=>Number(x.value)>0);
+  if(!a.length){
+    body.innerHTML='<tr><td colspan="5">Nenhuma fatura futura cadastrada.</td></tr>';
+    return;
+  }
+  body.innerHTML=a.map(x=>`<tr>
+    <td><b>${esc(x.card)}</b></td>
+    <td>${ffMonthName(x.month)}</td>
+    <td>${money(x.value)}</td>
+    <td>${br(x.due)}</td>
+    <td><button class="btn red" onclick="ffDelete('${x.id}')">Excluir</button></td>
+  </tr>`).join('');
+}
+function ffDelete(id){
+  if(!pass())return;
+  if(!confirm('Excluir esta fatura futura?'))return;
+  ffSave(ffLoad().filter(x=>x.id!==id));
+  ffRender();
+  if(typeof render==='function')render();
+}
+window.addEventListener('storage',function(e){if(e.key===KEY){try{S=JSON.parse(e.newValue)||S;render();}catch(err){}}if(e.key===FF_KEY){ffRender();render();}});
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('ffCard')?.addEventListener('change',ffUpdateDue);
+  document.getElementById('ffMonth')?.addEventListener('change',ffUpdateDue);
+});
+</script>
+
+<div id="cf-auth">
+ <div class="panel">
+  <h2>Controle Financeiro</h2>
+  <p>Acesse com seu e-mail e senha. Seus dados serão sincronizados entre computador e celular.</p>
+  <div id="cf-login">
+   <label for="cf-email">E-mail</label><input id="cf-email" type="email" autocomplete="username" value="willianalves273@gmail.com">
+   <label for="cf-password">Senha</label><input id="cf-password" type="password" autocomplete="current-password" placeholder="Sua senha do Supabase">
+   <button id="cf-login-btn" type="button">Entrar</button>
+  </div>
+  <div id="cf-import" class="hide">
+   <p><b>Primeiro acesso:</b> ainda não há dados na nuvem. Selecione o backup JSON mais recente do Controle Financeiro para importar os lançamentos e as 38 faturas futuras.</p>
+   <input id="cf-backup-file" type="file" accept=".json,application/json">
+   <button id="cf-import-btn" type="button">Importar backup e iniciar sincronização</button>
+  </div>
+  <div id="cf-msg" class="msg">Conectando ao serviço de autenticação…</div>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const SUPABASE_URL='https://kdnpjaagtxaqcykqtobg.supabase.co';
+ const SUPABASE_KEY='sb_publishable_cyGfScSai0x72si9pa5IKA_OFsMZZkn';
+ const client=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+ const auth=document.getElementById('cf-auth'), msg=document.getElementById('cf-msg');
+ let activeUser=null, cloudReady=false, saveTimer=null, pendingBackup=null;
+ let cloudChannel=null, lastCloudTimestamp='', writingCloud=false, applyingRemote=false, cloudDirty=false;
+ function message(t){msg.textContent=t;}
+ function stateData(){return {state:S,futureInvoices:ffLoad()};}
+ function scheduleCloudSave(){
+   if(!cloudReady||!activeUser||applyingRemote)return;
+   cloudDirty=true;
+   clearTimeout(saveTimer);
+   saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},900);
+ }
+ // O sistema principal e o módulo de faturas futuras chamam esta função pelo window.
+ window.scheduleCloudSave=scheduleCloudSave;
+ async function writeCloud(){
+   if(!cloudReady||!activeUser||writingCloud)return;
+   writingCloud=true;
+   cloudDirty=false;
+   try{
+     const stamp=new Date().toISOString();
+     const payload={user_id:activeUser.id,data:stateData(),updated_at:stamp};
+     const {error}=await client.from('finance_state').upsert(payload,{onConflict:'user_id'});
+     if(error)throw error;
+     lastCloudTimestamp=stamp;
+     message('Dados salvos na nuvem.');
+   }catch(e){console.error(e);message('Falha ao sincronizar. Os dados locais foram preservados. Detalhe: '+(e.message||e));}
+   finally{writingCloud=false;if(cloudDirty){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},250);}}
+ }
+ function applyCloudData(data,stamp){
+   if(!data||!data.state)return;
+   applyingRemote=true;
+   try{
+     S=normalizeState(data.state);
+     localStorage.setItem(KEY,JSON.stringify(S));
+     localStorage.setItem(FF_KEY,JSON.stringify(Array.isArray(data.futureInvoices)?data.futureInvoices:[]));
+     lastCloudTimestamp=stamp||lastCloudTimestamp;
+     render();ffRender();
+     message('Atualizado com os dados mais recentes da nuvem.');
+   }finally{applyingRemote=false;}
+ }
+ async function refreshCloud(){
+   if(!cloudReady||!activeUser||writingCloud)return;
+   try{
+     const {data:row,error}=await client.from('finance_state').select('data,updated_at').eq('user_id',activeUser.id).maybeSingle();
+     if(error)throw error;
+     if(row&&row.data&&row.data.state&&row.updated_at&&row.updated_at>lastCloudTimestamp){
+       applyCloudData(row.data,row.updated_at);
+     }
+   }catch(e){console.warn('Falha ao atualizar dados da nuvem:',e);}
+ }
+ function startRealtime(){
+   if(!activeUser||!client)return;
+   if(cloudChannel)client.removeChannel(cloudChannel);
+   cloudChannel=client.channel('finance-state-'+activeUser.id)
+     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'finance_state',filter:'user_id=eq.'+activeUser.id},payload=>{
+       const row=payload.new;
+       if(!row||!row.data||!row.updated_at||row.updated_at<=lastCloudTimestamp)return;
+       if(writingCloud)return;
+       if(saveTimer!==null){scheduleCloudSave();return;}
+       applyCloudData(row.data,row.updated_at);
+     })
+     .subscribe(status=>{if(status==='SUBSCRIBED')message('Sincronização em tempo real conectada.');});
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCloud();});
+ window.addEventListener('focus',refreshCloud);
+ function normalizeState(x){
+   x=x&&typeof x==='object'?x:{};
+   x.cards??=[];x.purchases??=[];x.history??=[];x.debts??=[];x.revenues??=[];x.amortizations??=[];x.beneficiaries??=[];x.incomePriority??=x.beneficiaries.map(b=>b.id);x.incomeAllocations??=[];x.paidInvoices??=[];
+   x.revenues.forEach(r=>{if(!r.status)r.status='A confirmar';r.account??='';r.receivedDate??='';});
+   x.beneficiaries.forEach(b=>{b.confirmedMonths??=[];});
+   return x;
+ }
+ async function activateCloud(user){
+   activeUser=user;
+   message('Verificando seus dados salvos na nuvem…');
+   const {data:row,error}=await client.from('finance_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+   if(error)throw error;
+   if(row&&row.data&&row.data.state){
+     applyCloudData(row.data,row.updated_at||'');
+     cloudReady=true;auth.remove();document.body.classList.add('cf-ready');render();ffRender();
+     startRealtime();
+     message('Dados carregados da nuvem.');
+   }else{
+     document.getElementById('cf-login').classList.add('hide');
+     document.getElementById('cf-import').classList.remove('hide');
+     message('Primeiro acesso autenticado. Selecione o arquivo backup-controle-financeiro-v7-2026-12-03.json. Nenhum dado foi enviado ainda.');
+   }
+ }
+ async function login(){
+   if(!client){message('A biblioteca Supabase não carregou. Verifique a conexão com a internet e atualize a página.');return;}
+   const email=document.getElementById('cf-email').value.trim(),password=document.getElementById('cf-password').value;
+   if(!email||!password){message('Informe seu e-mail e sua senha.');return;}
+   const btn=document.getElementById('cf-login-btn');btn.disabled=true;message('Validando acesso…');
+   try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await activateCloud(data.user);}
+   catch(e){message('Não foi possível entrar: '+(e.message||e));}
+   finally{btn.disabled=false;}
+ }
+ document.getElementById('cf-login-btn').addEventListener('click',login);
+ document.getElementById('cf-password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+ document.getElementById('cf-import-btn').addEventListener('click',async()=>{
+   const file=document.getElementById('cf-backup-file').files[0];
+   if(!file){message('Selecione primeiro o arquivo JSON do backup.');return;}
+   const btn=document.getElementById('cf-import-btn');btn.disabled=true;
+   try{
+     const parsed=JSON.parse(await file.text());
+     if(!parsed||!Array.isArray(parsed.cards)||!Array.isArray(parsed.purchases))throw new Error('O arquivo selecionado não parece ser um backup válido do Controle Financeiro.');
+     const state=normalizeState(parsed);
+     const future=Array.isArray(parsed.futureInvoices)?parsed.futureInvoices:[];
+     S=state;localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(FF_KEY,JSON.stringify(future));
+     const {error}=await client.from('finance_state').upsert({user_id:activeUser.id,data:{state:S,futureInvoices:future},updated_at:new Date().toISOString()},{onConflict:'user_id'});
+     if(error)throw error;
+     cloudReady=true;lastCloudTimestamp=new Date().toISOString();auth.remove();document.body.classList.add('cf-ready');render();ffRender();
+     startRealtime();
+     message('Backup importado. Sincronização em tempo real ativada.');
+     alert('Backup importado para a nuvem com sucesso. A sincronização está ativa.');
+   }catch(e){console.error(e);message('Falha na importação: '+(e.message||e)+'. O arquivo original não foi alterado.');}
+   finally{btn.disabled=false;}
+ });
+ async function start(){
+   if(!client){message('A biblioteca Supabase não carregou. Verifique sua internet e atualize a página.');return;}
+   try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await activateCloud(data.session.user);else message('Entre com seu e-mail e senha do Supabase.');}
+   catch(e){message('Erro ao iniciar conexão: '+(e.message||e));}
+ }
+ start();
+})();
+</script>
+</body></html>

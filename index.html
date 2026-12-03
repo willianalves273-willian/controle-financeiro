@@ -691,23 +691,79 @@ document.addEventListener('DOMContentLoaded',function(){
  const SUPABASE_KEY='sb_publishable_cyGfScSai0x72si9pa5IKA_OFsMZZkn';
  const client=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
  const auth=document.getElementById('cf-auth'), msg=document.getElementById('cf-msg');
+ const LOCAL_DIRTY_KEY='controle_financeiro_v23_cloud_dirty';
  let activeUser=null, cloudReady=false, saveTimer=null, pendingBackup=null;
+ let cloudChannel=null, lastCloudTimestamp='', writingCloud=false, applyingRemote=false, cloudDirty=false, changeVersion=0;
  function message(t){msg.textContent=t;}
  function stateData(){return {state:S,futureInvoices:ffLoad()};}
  function scheduleCloudSave(){
+   if(applyingRemote)return;
+   // A marca fica no próprio navegador. Se a página for atualizada antes do envio,
+   // o próximo login saberá que o estado local ainda precisa ser enviado.
+   try{localStorage.setItem(LOCAL_DIRTY_KEY,'1');}catch(e){}
+   changeVersion++;
    if(!cloudReady||!activeUser)return;
+   cloudDirty=true;
    clearTimeout(saveTimer);
-   saveTimer=setTimeout(()=>writeCloud(),900);
+   saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},200);
  }
+ // O sistema principal e o módulo de faturas futuras chamam esta função pelo window.
+ window.scheduleCloudSave=scheduleCloudSave;
  async function writeCloud(){
-   if(!cloudReady||!activeUser)return;
+   if(!cloudReady||!activeUser||writingCloud)return;
+   writingCloud=true;
+   cloudDirty=false;
+   const versionAtStart=changeVersion;
    try{
-     const payload={user_id:activeUser.id,data:stateData(),updated_at:new Date().toISOString()};
+     const stamp=new Date().toISOString();
+     const payload={user_id:activeUser.id,data:stateData(),updated_at:stamp};
      const {error}=await client.from('finance_state').upsert(payload,{onConflict:'user_id'});
      if(error)throw error;
-     message('Sincronizado com a nuvem.');
-   }catch(e){console.error(e);message('Não foi possível sincronizar. Seus dados locais foram preservados. Detalhe: '+(e.message||e));}
+     lastCloudTimestamp=stamp;
+     if(changeVersion===versionAtStart){try{localStorage.removeItem(LOCAL_DIRTY_KEY);}catch(e){}}
+     else cloudDirty=true;
+     message(changeVersion===versionAtStart?'Dados salvos e confirmados na nuvem.':'Há uma alteração mais recente aguardando gravação.');
+   }catch(e){console.error(e);cloudDirty=true;message('Falha ao sincronizar. Os dados locais foram preservados e serão reenviados. Detalhe: '+(e.message||e));}
+   finally{writingCloud=false;if(cloudDirty){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},200);}}
  }
+ function applyCloudData(data,stamp){
+   if(!data||!data.state)return;
+   applyingRemote=true;
+   try{
+     S=normalizeState(data.state);
+     localStorage.setItem(KEY,JSON.stringify(S));
+     localStorage.setItem(FF_KEY,JSON.stringify(Array.isArray(data.futureInvoices)?data.futureInvoices:[]));
+     lastCloudTimestamp=stamp||lastCloudTimestamp;
+     render();ffRender();
+     message('Atualizado com os dados mais recentes da nuvem.');
+   }finally{applyingRemote=false;}
+ }
+ async function refreshCloud(){
+   if(!cloudReady||!activeUser||writingCloud)return;
+   if(localStorage.getItem(LOCAL_DIRTY_KEY)==='1'){cloudDirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},50);return;}
+   try{
+     const {data:row,error}=await client.from('finance_state').select('data,updated_at').eq('user_id',activeUser.id).maybeSingle();
+     if(error)throw error;
+     if(row&&row.data&&row.data.state&&row.updated_at&&row.updated_at>lastCloudTimestamp){
+       applyCloudData(row.data,row.updated_at);
+     }
+   }catch(e){console.warn('Falha ao atualizar dados da nuvem:',e);}
+ }
+ function startRealtime(){
+   if(!activeUser||!client)return;
+   if(cloudChannel)client.removeChannel(cloudChannel);
+   cloudChannel=client.channel('finance-state-'+activeUser.id)
+     .on('postgres_changes',{event:'*',schema:'public',table:'finance_state',filter:'user_id=eq.'+activeUser.id},payload=>{
+       const row=payload.new;
+       if(!row||!row.data||!row.updated_at||row.updated_at<=lastCloudTimestamp)return;
+       if(writingCloud||localStorage.getItem(LOCAL_DIRTY_KEY)==='1')return;
+       if(saveTimer!==null)return;
+       applyCloudData(row.data,row.updated_at);
+     })
+     .subscribe(status=>{if(status==='SUBSCRIBED')message('Sincronização em tempo real conectada.');});
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCloud();});
+ window.addEventListener('focus',refreshCloud);
  function normalizeState(x){
    x=x&&typeof x==='object'?x:{};
    x.cards??=[];x.purchases??=[];x.history??=[];x.debts??=[];x.revenues??=[];x.amortizations??=[];x.beneficiaries??=[];x.incomePriority??=x.beneficiaries.map(b=>b.id);x.incomeAllocations??=[];x.paidInvoices??=[];
@@ -721,11 +777,17 @@ document.addEventListener('DOMContentLoaded',function(){
    const {data:row,error}=await client.from('finance_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();
    if(error)throw error;
    if(row&&row.data&&row.data.state){
-     S=normalizeState(row.data.state);
-     localStorage.setItem(KEY,JSON.stringify(S));
-     localStorage.setItem(FF_KEY,JSON.stringify(Array.isArray(row.data.futureInvoices)?row.data.futureInvoices:[]));
-     cloudReady=true;auth.remove();document.body.classList.add('cf-ready');render();ffRender();
-     message('Dados carregados da nuvem.');
+     cloudReady=true;
+     if(localStorage.getItem(LOCAL_DIRTY_KEY)==='1'){
+       cloudDirty=true;
+       message('Alterações locais pendentes encontradas. Preservando-as e enviando à nuvem…');
+       await writeCloud();
+     }else{
+       applyCloudData(row.data,row.updated_at||'');
+       message('Dados carregados da nuvem.');
+     }
+     auth.remove();document.body.classList.add('cf-ready');render();ffRender();
+     startRealtime();
    }else{
      document.getElementById('cf-login').classList.add('hide');
      document.getElementById('cf-import').classList.remove('hide');
@@ -755,7 +817,10 @@ document.addEventListener('DOMContentLoaded',function(){
      S=state;localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(FF_KEY,JSON.stringify(future));
      const {error}=await client.from('finance_state').upsert({user_id:activeUser.id,data:{state:S,futureInvoices:future},updated_at:new Date().toISOString()},{onConflict:'user_id'});
      if(error)throw error;
-     cloudReady=true;auth.remove();document.body.classList.add('cf-ready');render();ffRender();
+     try{localStorage.removeItem(LOCAL_DIRTY_KEY);}catch(e){}
+     cloudReady=true;lastCloudTimestamp=new Date().toISOString();auth.remove();document.body.classList.add('cf-ready');render();ffRender();
+     startRealtime();
+     message('Backup importado. Sincronização em tempo real ativada.');
      alert('Backup importado para a nuvem com sucesso. A sincronização está ativa.');
    }catch(e){console.error(e);message('Falha na importação: '+(e.message||e)+'. O arquivo original não foi alterado.');}
    finally{btn.disabled=false;}

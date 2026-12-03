@@ -692,68 +692,22 @@ document.addEventListener('DOMContentLoaded',function(){
  const client=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
  const auth=document.getElementById('cf-auth'), msg=document.getElementById('cf-msg');
  let activeUser=null, cloudReady=false, saveTimer=null, pendingBackup=null;
- let cloudChannel=null, lastCloudTimestamp='', writingCloud=false, applyingRemote=false, cloudDirty=false;
  function message(t){msg.textContent=t;}
  function stateData(){return {state:S,futureInvoices:ffLoad()};}
  function scheduleCloudSave(){
-   if(!cloudReady||!activeUser||applyingRemote)return;
-   cloudDirty=true;
+   if(!cloudReady||!activeUser)return;
    clearTimeout(saveTimer);
-   saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},900);
+   saveTimer=setTimeout(()=>writeCloud(),900);
  }
- // O sistema principal e o módulo de faturas futuras chamam esta função pelo window.
- window.scheduleCloudSave=scheduleCloudSave;
  async function writeCloud(){
-   if(!cloudReady||!activeUser||writingCloud)return;
-   writingCloud=true;
-   cloudDirty=false;
+   if(!cloudReady||!activeUser)return;
    try{
-     const stamp=new Date().toISOString();
-     const payload={user_id:activeUser.id,data:stateData(),updated_at:stamp};
+     const payload={user_id:activeUser.id,data:stateData(),updated_at:new Date().toISOString()};
      const {error}=await client.from('finance_state').upsert(payload,{onConflict:'user_id'});
      if(error)throw error;
-     lastCloudTimestamp=stamp;
-     message('Dados salvos na nuvem.');
-   }catch(e){console.error(e);message('Falha ao sincronizar. Os dados locais foram preservados. Detalhe: '+(e.message||e));}
-   finally{writingCloud=false;if(cloudDirty){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;writeCloud();},250);}}
+     message('Sincronizado com a nuvem.');
+   }catch(e){console.error(e);message('Não foi possível sincronizar. Seus dados locais foram preservados. Detalhe: '+(e.message||e));}
  }
- function applyCloudData(data,stamp){
-   if(!data||!data.state)return;
-   applyingRemote=true;
-   try{
-     S=normalizeState(data.state);
-     localStorage.setItem(KEY,JSON.stringify(S));
-     localStorage.setItem(FF_KEY,JSON.stringify(Array.isArray(data.futureInvoices)?data.futureInvoices:[]));
-     lastCloudTimestamp=stamp||lastCloudTimestamp;
-     render();ffRender();
-     message('Atualizado com os dados mais recentes da nuvem.');
-   }finally{applyingRemote=false;}
- }
- async function refreshCloud(){
-   if(!cloudReady||!activeUser||writingCloud)return;
-   try{
-     const {data:row,error}=await client.from('finance_state').select('data,updated_at').eq('user_id',activeUser.id).maybeSingle();
-     if(error)throw error;
-     if(row&&row.data&&row.data.state&&row.updated_at&&row.updated_at>lastCloudTimestamp){
-       applyCloudData(row.data,row.updated_at);
-     }
-   }catch(e){console.warn('Falha ao atualizar dados da nuvem:',e);}
- }
- function startRealtime(){
-   if(!activeUser||!client)return;
-   if(cloudChannel)client.removeChannel(cloudChannel);
-   cloudChannel=client.channel('finance-state-'+activeUser.id)
-     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'finance_state',filter:'user_id=eq.'+activeUser.id},payload=>{
-       const row=payload.new;
-       if(!row||!row.data||!row.updated_at||row.updated_at<=lastCloudTimestamp)return;
-       if(writingCloud)return;
-       if(saveTimer!==null){scheduleCloudSave();return;}
-       applyCloudData(row.data,row.updated_at);
-     })
-     .subscribe(status=>{if(status==='SUBSCRIBED')message('Sincronização em tempo real conectada.');});
- }
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCloud();});
- window.addEventListener('focus',refreshCloud);
  function normalizeState(x){
    x=x&&typeof x==='object'?x:{};
    x.cards??=[];x.purchases??=[];x.history??=[];x.debts??=[];x.revenues??=[];x.amortizations??=[];x.beneficiaries??=[];x.incomePriority??=x.beneficiaries.map(b=>b.id);x.incomeAllocations??=[];x.paidInvoices??=[];
@@ -767,9 +721,10 @@ document.addEventListener('DOMContentLoaded',function(){
    const {data:row,error}=await client.from('finance_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();
    if(error)throw error;
    if(row&&row.data&&row.data.state){
-     applyCloudData(row.data,row.updated_at||'');
+     S=normalizeState(row.data.state);
+     localStorage.setItem(KEY,JSON.stringify(S));
+     localStorage.setItem(FF_KEY,JSON.stringify(Array.isArray(row.data.futureInvoices)?row.data.futureInvoices:[]));
      cloudReady=true;auth.remove();document.body.classList.add('cf-ready');render();ffRender();
-     startRealtime();
      message('Dados carregados da nuvem.');
    }else{
      document.getElementById('cf-login').classList.add('hide');
@@ -800,9 +755,7 @@ document.addEventListener('DOMContentLoaded',function(){
      S=state;localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(FF_KEY,JSON.stringify(future));
      const {error}=await client.from('finance_state').upsert({user_id:activeUser.id,data:{state:S,futureInvoices:future},updated_at:new Date().toISOString()},{onConflict:'user_id'});
      if(error)throw error;
-     cloudReady=true;lastCloudTimestamp=new Date().toISOString();auth.remove();document.body.classList.add('cf-ready');render();ffRender();
-     startRealtime();
-     message('Backup importado. Sincronização em tempo real ativada.');
+     cloudReady=true;auth.remove();document.body.classList.add('cf-ready');render();ffRender();
      alert('Backup importado para a nuvem com sucesso. A sincronização está ativa.');
    }catch(e){console.error(e);message('Falha na importação: '+(e.message||e)+'. O arquivo original não foi alterado.');}
    finally{btn.disabled=false;}
